@@ -6,6 +6,22 @@ function getFirebaseUrl(path) {
 }
 const songs = [
 
+
+
+			{ 
+        id: 232,
+        title: "Kadhal Valarthen",
+        artist: "Manmadhan",
+        music: "Yuvan Shankar Raja", 
+        image: "images/Manmadhan.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/Kadhal-Valarthen-Male.mp3"),
+         //  female: getFirebaseUrl("songs/female/Kadhal-Valarthen-Female.mp3"),
+          // duet: getFirebaseUrl("songs/duet/Kadhal-Valarthen-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/Kadhal-Valarthen-Song.mp3")        },  
+        lyrics: "lyrics/Kadhal-Valarthen.txt",
+        availableTypes: ["male", "song", "podcast"],
+    },
 		{ 
         id: 231,
         title: "Poonthalir Aada",
