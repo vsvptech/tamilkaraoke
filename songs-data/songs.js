@@ -7,7 +7,20 @@ function getFirebaseUrl(path) {
 const songs = [
 
 
-
+	{ 
+        id: 233,
+        title: "Pani Vizhum Iravu",
+        artist: "Mouna Ragam",
+        music: "Ilaiyaraaja", 
+        image: "images/Mouna-Ragam.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/PaniVizhumIravu-Male.mp3"),
+           female: getFirebaseUrl("songs/female/PaniVizhumIravu-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/PaniVizhumIravu-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/PaniVizhumIravu-Song.mp3")        },  
+        lyrics: "lyrics/PaniVizhumIravu.txt",
+        availableTypes: ["male", "female", "duet", "song", "podcast"],
+    },
 			{ 
         id: 232,
         title: "Kadhal Valarthen",
