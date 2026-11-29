@@ -5,7 +5,20 @@ function getFirebaseUrl(path) {
     return `https://firebasestorage.googleapis.com/v0/b/${FIREBASE_BUCKET}/o/${encodeURIComponent(path)}?alt=media`;
 }
 const songs = [
-
+	{ 
+        id: 235,
+        title: "Chinna Chinna Vanna Kuyil",
+        artist: "Mouna Ragam",
+        music: "Ilaiyaraaja", 
+        image: "images/Mouna-Ragam.jpg",
+        audio: {
+         //  male: getFirebaseUrl("songs/male/ChinnaChinnaVannaKuyil-Male.mp3"),
+           female: getFirebaseUrl("songs/female/ChinnaChinnaVannaKuyil-Female.mp3"),
+          // duet: getFirebaseUrl("songs/duet/ChinnaChinnaVannaKuyil-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/ChinnaChinnaVannaKuyil-Song.mp3")        },  
+        lyrics: "lyrics/PaniVizhumIravu.txt",
+        availableTypes: ["female", "song", "podcast"],
+    },
 	{ 
         id: 234,
         title: "Thalapathy Kacheri",
