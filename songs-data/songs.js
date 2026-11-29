@@ -9,7 +9,7 @@ const songs = [
 	{ 
         id: 234,
         title: "Thalapathy Kacheri",
-        artist: "Mouna Ragam",
+        artist: "Jana Nayagan",
         music: "Anirudh Ravichander", 
         image: "images/JanaNayagan.jpg",
         audio: {
