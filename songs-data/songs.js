@@ -6,7 +6,20 @@ function getFirebaseUrl(path) {
 }
 const songs = [
 
-
+	{ 
+        id: 234,
+        title: "Thalapathy Kacheri",
+        artist: "Mouna Ragam",
+        music: "Anirudh Ravichander", 
+        image: "images/JanaNayagan.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/ThalapathyKacheri-Male.mp3"),
+           //female: getFirebaseUrl("songs/female/ThalapathyKacheri-Female.mp3"),
+           //duet: getFirebaseUrl("songs/duet/ThalapathyKacheri-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/ThalapathyKacheri-Song.mp3")        },  
+        lyrics: "lyrics/ThalapathyKacheri.txt",
+        availableTypes: ["male", "song", "podcast"],
+    },
 	{ 
         id: 233,
         title: "Pani Vizhum Iravu",
