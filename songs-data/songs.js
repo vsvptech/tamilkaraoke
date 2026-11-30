@@ -29,7 +29,7 @@ const songs = [
            male: getFirebaseUrl("songs/male/ThalapathyKacheri-Male.mp3"),
            //female: getFirebaseUrl("songs/female/ThalapathyKacheri-Female.mp3"),
            //duet: getFirebaseUrl("songs/duet/ThalapathyKacheri-Duet.mp3"),
-           song: getFirebaseUrl("songs/song/ThalapathyKacheri-Song.mp3")        },  
+           song: getFirebaseUrl("songs/song/ThalapathyKacheri.mp3")        },  
         lyrics: "lyrics/ThalapathyKacheri.txt",
         availableTypes: ["male", "song", "podcast"],
     },
