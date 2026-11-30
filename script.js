@@ -2378,7 +2378,28 @@ function loadSong(index, autoPlay = true) {
             
             // Handle errors
             audioPlayer.onerror = (e) => {
+
                 console.error("Audio loading error:", e, audioPlayer.error);
+
+
+                // Network drop while playing (common in sleep mode): reconnect and resume
+                if (navigator.onLine && audioPlayer.error && audioPlayer.error.code === 2 && isPlaying && mediaRecoveryCount < 5) {
+                    mediaRecoveryCount++;
+                    const resumeAt = audioPlayer.currentTime || 0;
+                    const resumeSrc = audioPlayer.src;
+                    console.log("Network drop during playback, reconnecting at", resumeAt);
+                    setTimeout(() => {
+                        audioPlayer.onloadeddata = null;
+                        audioPlayer.oncanplay = () => {
+                            audioPlayer.oncanplay = null;
+                            try { audioPlayer.currentTime = resumeAt; } catch (err) {}
+                            audioPlayer.play().catch(err => console.log("Resume play failed:", err));
+                        };
+                        audioPlayer.src = resumeSrc;
+                        audioPlayer.load();
+                    }, 1000);
+                    return;
+                }
                 
                 let versionName = "";
                 if (currentType === "male") versionName = "Male";
@@ -3733,53 +3754,24 @@ function updateSongArtRotation() {
 }
 
 // Initialize the app
-// ================= SLEEP STOP (Auto Play OFF only) =================
-// When the phone sleeps and Auto Play is OFF, stop the song after 2 minutes.
-// With Auto Play ON, the song keeps playing until it ends (unchanged).
-const SLEEP_STOP_DELAY_MS = 2 * 60 * 1000;
-let sleepStopTimer = null;
-let hiddenSinceTime = null;
+// ================= SLEEP / BACKGROUND PLAYBACK =================
+// Song keeps playing in sleep mode (Auto Play ON or OFF).
+// Auto Play ON  -> next song starts when a song ends (handled by 'ended').
+// Auto Play OFF -> song stops at the end (handled by 'ended').
+let mediaRecoveryCount = 0;
 
-function clearSleepStopTimer() {
-    if (sleepStopTimer) {
-        clearTimeout(sleepStopTimer);
-        sleepStopTimer = null;
-    }
-}
+// A song that plays successfully resets the recovery counter
+audioPlayer.addEventListener('playing', () => {
+    mediaRecoveryCount = 0;
+});
 
-function stopForSleep() {
-    if (isPlaying) {
-        pauseAudio();
-        showNotification("Playback stopped after 2 minutes in sleep mode", 3000);
-    }
-}
-
+// Refresh the real connection state when the phone wakes up
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-        // Screen went off / app went to background
-        hiddenSinceTime = Date.now();
-        if (isPlaying && !isAutoPlayEnabled) {
-            clearSleepStopTimer();
-            sleepStopTimer = setTimeout(() => {
-                sleepStopTimer = null;
-                if (document.hidden && !isAutoPlayEnabled) {
-                    stopForSleep();
-                }
-            }, SLEEP_STOP_DELAY_MS);
-        }
-    } else {
-        // Screen back on: stop now if 2 minutes already passed while asleep
-        clearSleepStopTimer();
-        // Re-check the real connection and clear any stale 'No Internet' screen
+    if (!document.hidden) {
         isOnline = navigator.onLine;
         if (isOnline) {
             hideNetworkErrorModal();
             networkNotificationShown = false;
-        }
-        const awayMs = hiddenSinceTime ? Date.now() - hiddenSinceTime : 0;
-        hiddenSinceTime = null;
-        if (!isAutoPlayEnabled && awayMs >= SLEEP_STOP_DELAY_MS) {
-            stopForSleep();
         }
     }
 });
