@@ -2122,27 +2122,8 @@ main {
     margin-right: -50vw;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* Bottom play button disabled until a song is selected */
+.mobile-play-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
