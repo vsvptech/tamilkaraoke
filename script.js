@@ -555,6 +555,11 @@ function createNetworkErrorModal() {
 
 // Show network error modal
 function showNetworkErrorModal() {
+    // Only show the 'No Internet' screen when the phone is really offline.
+    // Audio/media errors during sleep are not internet problems.
+    if (navigator.onLine) {
+        return;
+    }
     const networkErrorModal = document.getElementById('networkErrorModal');
     if (networkErrorModal) {
         networkErrorModal.classList.add('active');
@@ -3728,5 +3733,56 @@ function updateSongArtRotation() {
 }
 
 // Initialize the app
+// ================= SLEEP STOP (Auto Play OFF only) =================
+// When the phone sleeps and Auto Play is OFF, stop the song after 2 minutes.
+// With Auto Play ON, the song keeps playing until it ends (unchanged).
+const SLEEP_STOP_DELAY_MS = 2 * 60 * 1000;
+let sleepStopTimer = null;
+let hiddenSinceTime = null;
+
+function clearSleepStopTimer() {
+    if (sleepStopTimer) {
+        clearTimeout(sleepStopTimer);
+        sleepStopTimer = null;
+    }
+}
+
+function stopForSleep() {
+    if (isPlaying) {
+        pauseAudio();
+        showNotification("Playback stopped after 2 minutes in sleep mode", 3000);
+    }
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        // Screen went off / app went to background
+        hiddenSinceTime = Date.now();
+        if (isPlaying && !isAutoPlayEnabled) {
+            clearSleepStopTimer();
+            sleepStopTimer = setTimeout(() => {
+                sleepStopTimer = null;
+                if (document.hidden && !isAutoPlayEnabled) {
+                    stopForSleep();
+                }
+            }, SLEEP_STOP_DELAY_MS);
+        }
+    } else {
+        // Screen back on: stop now if 2 minutes already passed while asleep
+        clearSleepStopTimer();
+        // Re-check the real connection and clear any stale 'No Internet' screen
+        isOnline = navigator.onLine;
+        if (isOnline) {
+            hideNetworkErrorModal();
+            networkNotificationShown = false;
+        }
+        const awayMs = hiddenSinceTime ? Date.now() - hiddenSinceTime : 0;
+        hiddenSinceTime = null;
+        if (!isAutoPlayEnabled && awayMs >= SLEEP_STOP_DELAY_MS) {
+            stopForSleep();
+        }
+    }
+});
+
 document.addEventListener('DOMContentLoaded', init);
 
