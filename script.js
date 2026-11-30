@@ -86,7 +86,8 @@ let currentLyrics = "";
 let swiper = null;
 let currentFilterType = "list"; // Start with "list" active
 let filteredSongs = [];
-let isAutoPlayEnabled = true;
+let isAutoPlayEnabled = false;
+let hasSelectedSong = false; // true only when a song has been chosen
 
 // Music Director variables
 let currentMusicDirector = null;
@@ -721,6 +722,8 @@ function applyMusicDirectorFilter() {
             // No songs for this director
             pauseAudio();
             
+            hasSelectedSong = false;
+            updateMobilePlayState();
             songTitleDisplay.textContent = "No songs available";
             songArtistDisplay.textContent = "";
             mobileSongTitle.textContent = "No songs available";
@@ -783,7 +786,7 @@ function getTitleForType(song, type, context = "default") {
     } else if (type === "duet") {
         return `${baseTitle} <span class="version-suffix">(Duet)</span>`;
     } else if (type === "song") {
-        return `${baseTitle} <span class="version-suffix">(Original)</span>`;
+        return `${baseTitle} <span class="version-suffix">(Song)</span>`;
     } 
     
     // For list, favourite, podcast, music - return plain title
@@ -985,13 +988,18 @@ function saveFavorites() {
 // Setup Auto Play Toggle Button - FIXED FOR DEFAULT ACTIVE STATE
 function setupAutoPlayToggle() {
     // Load saved preference or default to true (active)
+    // One-time migration so every user starts with Auto Play OFF
+    if (localStorage.getItem('autoPlayDefaultVersion') !== '2') {
+        localStorage.setItem('autoPlayEnabled', 'false');
+        localStorage.setItem('autoPlayDefaultVersion', '2');
+    }
     const savedAutoPlay = localStorage.getItem('autoPlayEnabled');
     if (savedAutoPlay !== null) {
         isAutoPlayEnabled = savedAutoPlay === 'true';
     } else {
-        // Default to true when no preference is saved
-        isAutoPlayEnabled = true;
-        localStorage.setItem('autoPlayEnabled', 'true');
+        // Default to OFF when no preference is saved
+        isAutoPlayEnabled = false;
+        localStorage.setItem('autoPlayEnabled', 'false');
     }
     
     updateAutoPlayToggleUI();
@@ -1633,6 +1641,8 @@ function init() {
     // 16. Set default display text since no song is selected
     songTitleDisplay.textContent = "Select a song";
     songArtistDisplay.textContent = "";
+    hasSelectedSong = false;
+    updateMobilePlayState();
     mobileSongTitle.textContent = "Select a song";
     mobileSongArtist.textContent = "";
     lyricsPlayerTitle.textContent = "Select a song";
@@ -2480,6 +2490,10 @@ function setActiveSong(index) {
     lastClickedTrackId = songs[index].trackId;
     lastActiveSongId = songs[index].id;
     lastActiveSongType = currentType;
+
+    // A song is now selected, so enable the bottom play button
+    hasSelectedSong = true;
+    updateMobilePlayState();
     
     // First, deactivate ALL other songs
     songs.forEach((s, i) => {
@@ -2676,6 +2690,8 @@ function applyFilter(type) {
         
         songTitleDisplay.textContent = "Select a song";
         songArtistDisplay.textContent = "";
+        hasSelectedSong = false;
+        updateMobilePlayState();
         mobileSongTitle.textContent = "Select a song";
         mobileSongArtist.textContent = "";
         lyricsPlayerTitle.textContent = "Select a song";
@@ -2828,6 +2844,13 @@ function togglePlayPause() {
         pauseAudio();
     } else {
         playAudio();
+    }
+}
+
+// Enable the bottom play button only when a song is selected
+function updateMobilePlayState() {
+    if (mobilePlayBtn) {
+        mobilePlayBtn.disabled = !hasSelectedSong;
     }
 }
 
