@@ -1223,7 +1223,8 @@ main {
     align-items: center;
     gap: 10px;
     padding: 15px;
-    background: linear-gradient(145deg,#e8f5ff,#d9edff);
+    background: linear-gradient(120deg, #e8f5ff, #f4faff);
+    border-color: #c5def5;
   border-color: #acd5f2;
     border-radius: 12px;
     cursor: pointer;
