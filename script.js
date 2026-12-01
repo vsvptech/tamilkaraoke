@@ -89,6 +89,12 @@ let filteredSongs = [];
 let isAutoPlayEnabled = false;
 let hasSelectedSong = false; // true only when a song has been chosen
 
+// Only these versions enable the bottom play button
+const AUDIO_TYPES = ["male", "female", "duet", "song"];
+
+// true only when the user presses pause (not the browser / sleep)
+let userRequestedPause = false;
+
 // Music Director variables
 let currentMusicDirector = null;
 let musicDirectorSongs = [];
@@ -102,6 +108,9 @@ let hasUserInteracted = false;
 
 // Track audio loading state
 let isAudioLoading = false;
+
+// Incremented on every loadSong() call; older loads are ignored when they finish
+let loadRequestId = 0;
 
 // Favorite songs storage
 let favoriteSongs = JSON.parse(localStorage.getItem('favoriteSongs')) || [];
@@ -438,6 +447,7 @@ function playAudio() {
     
     if (playPromise !== undefined) {
         playPromise.then(() => {
+            userRequestedPause = false; // playing again, so later pauses are not user-requested
             console.log("✅ Audio playback started");
             isPlaying = true;
             updatePlayButtons();
@@ -479,15 +489,57 @@ function playAudio() {
 
 // Enhanced pause audio function
 function pauseAudio() {
+    userRequestedPause = true; // explicit pause (user or code)
     audioPlayer.pause();
     isPlaying = false;
     updatePlayButtons();
     stopProgressUpdate();
-    
+
     // Release wake lock if available
     if (window.releaseWakeLockOnPause) {
         window.releaseWakeLockOnPause();
     }
+}
+
+// Retry resuming after the browser paused in the background (max 5 tries)
+function scheduleBackgroundResume(attempt) {
+    if (attempt > 5 || userRequestedPause) return;
+
+    setTimeout(() => {
+        if (userRequestedPause || !audioPlayer.paused || audioPlayer.ended) return;
+
+        audioPlayer.play()
+            .then(() => {
+                isPlaying = true;
+                updatePlayButtons();
+                console.log(`✅ Resumed after background pause (attempt ${attempt})`);
+            })
+            .catch(() => scheduleBackgroundResume(attempt + 1));
+    }, 1000 * attempt);
+}
+
+// Lock-screen / notification controls
+function setupMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+
+    navigator.mediaSession.setActionHandler('play', () => {
+        userRequestedPause = false;
+        playAudio();
+    });
+    navigator.mediaSession.setActionHandler('pause', () => pauseAudio());
+    navigator.mediaSession.setActionHandler('nexttrack', () => playNextSong());
+    navigator.mediaSession.setActionHandler('previoustrack', () => playPrevSong());
+}
+
+// Show current song on the lock screen / notification
+function updateMediaSessionInfo() {
+    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+
+    navigator.mediaSession.metadata = new MediaMetadata({
+        title: songTitleDisplay.textContent || 'Tamil Karaoke',
+        artist: songArtistDisplay.textContent || ''
+    });
+    navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
 }
 
 // Save playback state before page unload
@@ -1689,7 +1741,12 @@ function init() {
 }
 
 // Initialize Swiper carousel
+// True only while the carousel is being rebuilt (search typing, filter changes).
+// Swiper emits slideChange during that rebuild, which must NOT play a song.
+let suppressSlideChange = false;
+
 function initSwiper() {
+    suppressSlideChange = true;
     swiper = new Swiper('.swiper-container', {
         direction: 'horizontal',
         loop: true,
@@ -1706,17 +1763,25 @@ function initSwiper() {
         },
         on: {
             slideChange: function() {
-                const realIndex = this.realIndex;
-                if (realIndex < filteredSongs.length) {
-                    const song = filteredSongs[realIndex];
-                    const originalIndex = songs.findIndex(s => s.id === song.id);
-                    if (originalIndex >= 0 && originalIndex !== currentSongIndex) {
-                        setActiveSong(originalIndex);
-                    }
+                if (suppressSlideChange) return;
+
+                // Use the song ID stored on the slide the user is looking at.
+                // (Index lookups broke during search, because the carousel shows
+                // searchResults while filteredSongs is a different list.)
+                const slideEl = this.slides[this.activeIndex];
+                const songId = parseInt(slideEl && slideEl.dataset.id);
+                if (isNaN(songId)) return;
+
+                const originalIndex = songs.findIndex(s => s.id === songId);
+                if (originalIndex >= 0 && originalIndex !== currentSongIndex) {
+                    setActiveSong(originalIndex, false); // swiping never starts playback
                 }
             }
         }
     });
+
+    // Allow user swipes/taps again once Swiper has finished its reset
+    setTimeout(() => { suppressSlideChange = false; }, 600);
 }
 
 // Render carousel
@@ -1997,6 +2062,9 @@ function createSongItem(song, index) {
             // FIX: Find the correct index in the ORIGINAL songs array
             const songIndex = songs.findIndex(s => s.id === songId);
             if (songIndex < 0) return;
+
+            // Male/Female/Duet/Song -> enable play button; Lyrics -> disable
+            setPlayButtonForType(versionType);
             
             console.log("Version button clicked - Song ID:", songId, "Version:", versionType, "Search active:", isSearchActive, "Mobile search open:", isMobileSearchOpen);
             
@@ -2029,7 +2097,7 @@ function createSongItem(song, index) {
             setCorrectActiveState(songId, versionType);
             
             // FIX: Use the original songIndex
-            loadSong(songIndex, isAutoPlayEnabled);
+            loadSong(songIndex, isAutoPlayEnabled && !isSearchActive);
             
             // When in search mode (mobile or desktop), DO NOT change the filter
             if (isSearchActive || isMobileSearchOpen) {
@@ -2236,10 +2304,107 @@ function renderSongList() {
 }
 
 // ==================== FIXED: Load a song ====================
+// ==================== LOADING POPUP ====================
+let loadingPopupTimer = null;
+
+function ensureLoadingPopup() {
+    if (document.getElementById('loadingPopup')) return;
+
+    const style = document.createElement('style');
+    style.id = 'loadingPopupStyle';
+    style.textContent = `
+        .loading-popup {
+            position: fixed;
+            left: 50%;
+            bottom: 150px;
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s ease, transform .25s ease;
+            z-index: 9999;
+        }
+        .loading-popup.active {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .loading-popup-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 220px;
+            max-width: 86vw;
+            padding: 14px 20px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.96);
+            color: #2a1b3d;
+            box-shadow: 0 10px 30px rgba(74, 20, 140, 0.35);
+            font-family: 'Poppins', sans-serif;
+        }
+        body.dark-mode .loading-popup-card {
+            background: rgba(42, 27, 61, 0.96);
+            color: #ffffff;
+        }
+        .loading-popup-spinner {
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            border: 4px solid rgba(142, 36, 170, 0.22);
+            border-top-color: #8e24aa;
+            border-radius: 50%;
+            animation: loadingPopupSpin .85s linear infinite;
+        }
+        .loading-popup-text { min-width: 0; }
+        .loading-popup-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .loading-popup-sub {
+            font-size: 12px;
+            opacity: .75;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        @keyframes loadingPopupSpin {
+            to { transform: rotate(360deg); }
+        }
+    `;
+    document.head.appendChild(style);
+
+    const el = document.createElement('div');
+    el.id = 'loadingPopup';
+    el.className = 'loading-popup';
+    el.innerHTML = `
+        <div class="loading-popup-card">
+            <div class="loading-popup-spinner"></div>
+            <div class="loading-popup-text">
+                <div class="loading-popup-title">Loading song...</div>
+                <div class="loading-popup-sub" id="loadingPopupSub"></div>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(el);
+}
+
+function showLoadingPopup(subText) {
+    ensureLoadingPopup();
+    document.getElementById('loadingPopupSub').textContent = subText || '';
+    document.getElementById('loadingPopup').classList.add('active');
+
+    // Safety: never leave the popup stuck on screen
+    clearTimeout(loadingPopupTimer);
+    loadingPopupTimer = setTimeout(hideLoadingPopup, 20000);
+}
+
+function hideLoadingPopup() {
+    clearTimeout(loadingPopupTimer);
+    const el = document.getElementById('loadingPopup');
+    if (el) el.classList.remove('active');
+}
+
 function loadSong(index, autoPlay = true) {
-    if (isAudioLoading) {
-        return;
-    }
+    // Every call gets a new id; only the latest request is allowed to update the UI
+    const requestId = ++loadRequestId;
     
     console.log("loadSong called, index:", index, "Search active:", isSearchActive);
     
@@ -2317,6 +2482,7 @@ function loadSong(index, autoPlay = true) {
         
         if (audioPath) {
             console.log("Loading audio from:", audioPath);
+            showLoadingPopup(cleanArtist);
             
             // Stop current audio
             audioPlayer.pause();
@@ -2344,6 +2510,8 @@ function loadSong(index, autoPlay = true) {
             
             // Load the audio
             const playAudioAfterLoad = () => {
+                if (requestId !== loadRequestId) return; // a newer song was requested
+                hideLoadingPopup();
                 console.log("Audio loaded successfully, readyState:", audioPlayer.readyState);
                 audioLoading.classList.remove('active');
                 audioLoading.textContent = "";
@@ -2378,6 +2546,7 @@ function loadSong(index, autoPlay = true) {
             
             // Handle errors
             audioPlayer.onerror = (e) => {
+                if (requestId !== loadRequestId) return; // stale load, ignore
 
                 console.error("Audio loading error:", e, audioPlayer.error);
 
@@ -2435,6 +2604,7 @@ function loadSong(index, autoPlay = true) {
                     showNetworkErrorModal();
                 }
                 
+                hideLoadingPopup();
                 audioLoading.textContent = errorMessage;
                 audioPlayer.src = "";
                 isPlaying = false;
@@ -2462,6 +2632,7 @@ function loadSong(index, autoPlay = true) {
             else if (currentType === "favourite") versionName = "Favourite";
             else versionName = currentType.charAt(0).toUpperCase() + currentType.slice(1);
             
+            hideLoadingPopup();
             audioLoading.textContent = `${versionName} version not available`;
             audioPlayer.src = "";
             isPlaying = false;
@@ -2485,6 +2656,7 @@ function loadSong(index, autoPlay = true) {
             loadingText = "Showing lyrics only";
         }
         
+        hideLoadingPopup();
         audioLoading.textContent = loadingText;
         audioPlayer.src = "";
         isPlaying = false;
@@ -2499,7 +2671,7 @@ function loadSong(index, autoPlay = true) {
 }
 
 // ==================== FIXED: Set active song ====================
-function setActiveSong(index) {
+function setActiveSong(index, allowAutoPlay = true) {
     if (index < 0 || index >= songs.length) {
         console.error("Invalid index in setActiveSong:", index);
         return;
@@ -2517,9 +2689,7 @@ function setActiveSong(index) {
     lastActiveSongId = songs[index].id;
     lastActiveSongType = currentType;
 
-    // A song is now selected, so enable the bottom play button
-    hasSelectedSong = true;
-    updateMobilePlayState();
+    // Button enabling is handled by setPlayButtonForType()
     
     // First, deactivate ALL other songs
     songs.forEach((s, i) => {
@@ -2535,7 +2705,9 @@ function setActiveSong(index) {
     }
     
     // Load the song with auto-play
-    loadSong(index, isAutoPlayEnabled);
+    // Load the track; start playing only if allowed AND not in search mode.
+    // Search selections wait for the user to press Play.
+    loadSong(index, allowAutoPlay && isAutoPlayEnabled && !isSearchActive);
     
     // FIX: Update search results UI if in search mode
     if (isSearchActive && searchResults.length > 0) {
@@ -2648,6 +2820,9 @@ function applyFilter(type) {
         showNetworkErrorModal();
         return;
     }
+
+    // Enable bottom play button only for male/female/duet/song
+    setPlayButtonForType(type);
     
     // Show appropriate notification based on filter type
     if (type === "male") {
@@ -2880,6 +3055,12 @@ function updateMobilePlayState() {
     }
 }
 
+// Enable the bottom play button only for male/female/duet/song versions
+function setPlayButtonForType(type) {
+    hasSelectedSong = AUDIO_TYPES.includes(type);
+    updateMobilePlayState();
+}
+
 // Update play button icons and rotation
 function updatePlayButtons() {
     if (isPlaying) {
@@ -3095,14 +3276,28 @@ function setupAudioEvents() {
         if (window.requestWakeLockOnPlay) {
             window.requestWakeLockOnPlay();
         }
+
+        updateMediaSessionInfo();
     });
     
     audioPlayer.addEventListener('pause', () => {
+        // A pause the browser did on its own (screen off / background), not the user
+        const involuntary = !userRequestedPause && isPlaying && !audioPlayer.ended;
+
         isPlaying = false;
         updateSongArtRotation();
-        
+        updatePlayButtons();
         console.log("⏸️ Audio paused");
-        
+
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.playbackState = 'paused';
+        }
+
+        if (involuntary) {
+            console.log("🔁 Involuntary pause, trying to resume");
+            scheduleBackgroundResume(1);
+        }
+
         // Release wake lock when audio pauses
         if (window.releaseWakeLockOnPause) {
             window.releaseWakeLockOnPause();
@@ -3775,6 +3970,8 @@ document.addEventListener('visibilitychange', () => {
         }
     }
 });
+
+setupMediaSession();
 
 document.addEventListener('DOMContentLoaded', init);
 
