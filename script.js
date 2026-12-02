@@ -4189,3 +4189,131 @@ startPlaybackWatchdog();
 
 document.addEventListener('DOMContentLoaded', init);
 
+/* ==================== 1) MOBILE TITLE: name up to 20 characters + " …", version on the same line ==================== */
+const MOBILE_TITLE_MAX_CHARS = 20;
+
+function setSongTitleDisplay(displayHtml) {
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    const temp = document.createElement('div');
+    temp.innerHTML = displayHtml;
+    const nameEl = temp.querySelector('.title-main');
+    const versionEl = temp.querySelector('.version-suffix');
+
+    // Desktop, or nothing to shorten: show the title as it is
+    if (!isMobile || !nameEl) {
+        songTitleDisplay.innerHTML = displayHtml;
+        return;
+    }
+
+    const fullName = nameEl.textContent.trim();
+    const shortName = fullName.length > MOBILE_TITLE_MAX_CHARS
+        ? fullName.slice(0, MOBILE_TITLE_MAX_CHARS).trimEnd() + ' …'
+        : fullName;
+
+    songTitleDisplay.textContent = '';
+
+    const main = document.createElement('span');
+    main.className = 'title-main';
+    main.textContent = shortName;
+    songTitleDisplay.appendChild(main);
+
+    if (versionEl) {
+        songTitleDisplay.appendChild(document.createTextNode(' '));
+        const version = document.createElement('span');
+        version.className = 'version-suffix';
+        version.textContent = versionEl.textContent;
+        songTitleDisplay.appendChild(version);
+    }
+}
+
+/* ==================== 3) PROGRESS BAR: tap or drag (touch and mouse) to move forward or back ==================== */
+let isSeeking = false;
+
+function setupSeekBar(bar) {
+    let dragPercent = 0;
+
+    const canSeek = () => isFinite(audioPlayer.duration) && audioPlayer.duration > 0;
+
+    const percentFromEvent = (e) => {
+        const rect = bar.getBoundingClientRect();
+        if (!rect.width) return 0;
+        return Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    };
+
+    const showPercent = (percent) => {
+        const width = (percent * 100) + '%';
+        progress.style.width = width;
+        lyricsProgress.style.width = width;
+        mobileProgress.style.width = width;
+    };
+
+    const showTime = (seconds) => {
+        const text = formatTime(seconds);
+        currentTimeEl.textContent = text;
+        lyricsCurrentTime.textContent = text;
+        mobileCurrentTime.textContent = text;
+    };
+
+    bar.addEventListener('pointerdown', (e) => {
+        if (!canSeek()) return;
+        markUserInteraction();
+        isSeeking = true;
+        bar.classList.add('seeking');
+        bar.setPointerCapture(e.pointerId);
+        dragPercent = percentFromEvent(e);
+        showPercent(dragPercent);
+        showTime(dragPercent * audioPlayer.duration);
+    });
+
+    bar.addEventListener('pointermove', (e) => {
+        if (!isSeeking) return;
+        dragPercent = percentFromEvent(e);
+        showPercent(dragPercent);
+        showTime(dragPercent * audioPlayer.duration);
+    });
+
+    const finishSeek = () => {
+        if (!isSeeking) return;
+        isSeeking = false;
+        bar.classList.remove('seeking');
+        if (canSeek()) {
+            audioPlayer.currentTime = dragPercent * audioPlayer.duration;
+        }
+        updateProgress();
+    };
+
+    bar.addEventListener('pointerup', finishSeek);
+    bar.addEventListener('pointercancel', finishSeek);
+}
+
+setupSeekBar(progressBar);
+setupSeekBar(lyricsProgressBar);
+setupSeekBar(mobileProgressBar);
+
+/* ==================== LIST / GRID VIEW TOGGLE (mobile) ==================== */
+const listViewBtn = document.getElementById('listViewBtn');
+const gridViewBtn = document.getElementById('gridViewBtn');
+let songViewMode = 'grid';
+
+function applySongViewMode(mode) {
+    songViewMode = mode === 'list' ? 'list' : 'grid';
+    songListContainer.classList.toggle('view-list', songViewMode === 'list');
+    songListContainer.classList.toggle('view-grid', songViewMode === 'grid');
+    listViewBtn.classList.toggle('active', songViewMode === 'list');
+    gridViewBtn.classList.toggle('active', songViewMode === 'grid');
+    try {
+        localStorage.setItem('songViewMode', songViewMode);
+    } catch (e) {}
+}
+
+function setupViewToggle() {
+    let saved = 'grid';
+    try {
+        saved = localStorage.getItem('songViewMode') || 'grid';
+    } catch (e) {}
+    listViewBtn.addEventListener('click', () => applySongViewMode('list'));
+    gridViewBtn.addEventListener('click', () => applySongViewMode('grid'));
+    applySongViewMode(saved);
+}
+
+setupViewToggle();
