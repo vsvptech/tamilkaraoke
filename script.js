@@ -94,6 +94,8 @@ const AUDIO_TYPES = ["male", "female", "duet", "song"];
 
 // true only when the user presses pause (not the browser / sleep)
 let userRequestedPause = false;
+// true from the moment Play is pressed until the user pauses or the song ends
+let playbackWanted = false;
 
 // Music Director variables
 let currentMusicDirector = null;
@@ -318,7 +320,7 @@ function setupSilentAudio() {
         // Create silent audio element
         const silentAudio = document.createElement('audio');
         silentAudio.id = 'silentAudio';
-        silentAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==';
+        silentAudio.src = getSilentWavUrl();
         silentAudio.loop = true;
         silentAudio.volume = 0;
         silentAudio.muted = true;
@@ -448,6 +450,8 @@ function playAudio() {
     if (playPromise !== undefined) {
         playPromise.then(() => {
             userRequestedPause = false; // playing again, so later pauses are not user-requested
+            playbackWanted = true;
+            startSilentKeepAlive();
             console.log("✅ Audio playback started");
             isPlaying = true;
             updatePlayButtons();
@@ -490,7 +494,9 @@ function playAudio() {
 // Enhanced pause audio function
 function pauseAudio() {
     userRequestedPause = true; // explicit pause (user or code)
+    playbackWanted = false;
     audioPlayer.pause();
+    stopSilentKeepAlive();
     isPlaying = false;
     updatePlayButtons();
     stopProgressUpdate();
@@ -501,12 +507,13 @@ function pauseAudio() {
     }
 }
 
-// Retry resuming after the browser paused in the background (max 5 tries)
+// Keeps asking the browser to resume while the user still wants playback (screen off / background).
+// Gives up only after a long time, so a song keeps going until its end.
 function scheduleBackgroundResume(attempt) {
-    if (attempt > 5 || userRequestedPause) return;
+    if (attempt > 120 || userRequestedPause || !playbackWanted || !audioPlayer.src) return;
 
     setTimeout(() => {
-        if (userRequestedPause || !audioPlayer.paused || audioPlayer.ended) return;
+        if (userRequestedPause || !playbackWanted || !audioPlayer.paused || audioPlayer.ended) return;
 
         audioPlayer.play()
             .then(() => {
@@ -515,7 +522,104 @@ function scheduleBackgroundResume(attempt) {
                 console.log(`✅ Resumed after background pause (attempt ${attempt})`);
             })
             .catch(() => scheduleBackgroundResume(attempt + 1));
-    }, 1000 * attempt);
+    }, 1000 * Math.min(attempt, 5));
+}
+
+// A real one-second silent WAV, generated in memory (used to keep the page's audio session alive)
+function getSilentWavUrl() {
+    const sampleRate = 8000;
+    const samples = sampleRate;
+    const buffer = new ArrayBuffer(44 + samples);
+    const view = new DataView(buffer);
+    const writeStr = (offset, s) => {
+        for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+    };
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + samples, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);          // PCM
+    view.setUint16(22, 1, true);          // mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate, true); // byte rate (8-bit mono)
+    view.setUint16(32, 1, true);          // block align
+    view.setUint16(34, 8, true);          // bits per sample
+    writeStr(36, "data");
+    view.setUint32(40, samples, true);
+    for (let i = 0; i < samples; i++) view.setUint8(44 + i, 128); // 8-bit silence
+    return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+}
+
+let silentKeepAliveAudio = null;
+
+// Plays silent audio alongside the song so the browser keeps the page's audio session during sleep
+function startSilentKeepAlive() {
+    try {
+        if (!silentKeepAliveAudio) {
+            silentKeepAliveAudio = new Audio(getSilentWavUrl());
+            silentKeepAliveAudio.loop = true;
+        }
+        silentKeepAliveAudio.play().catch(() => {});
+    } catch (e) {
+        console.log("Keep-alive audio failed:", e);
+    }
+}
+
+function stopSilentKeepAlive() {
+    if (silentKeepAliveAudio) silentKeepAliveAudio.pause();
+}
+
+// Reconnect the stream at the current position (used when the network drops during sleep)
+function reconnectAtCurrentPosition() {
+    const resumeAt = audioPlayer.currentTime || 0;
+    const src = audioPlayer.src;
+    audioPlayer.onloadeddata = null;
+    audioPlayer.oncanplay = () => {
+        audioPlayer.oncanplay = null;
+        try { audioPlayer.currentTime = resumeAt; } catch (e) {}
+        audioPlayer.play()
+            .then(() => { isPlaying = true; updatePlayButtons(); })
+            .catch(() => {});
+    };
+    audioPlayer.src = src;
+    audioPlayer.load();
+}
+
+// Watches the song while the user wants it playing and recovers it if sleep or the network stopped it
+let playbackWatchdog = null;
+function startPlaybackWatchdog() {
+    if (playbackWatchdog) return;
+    let lastTime = -1;
+    let lastMoveAt = Date.now();
+    
+    playbackWatchdog = setInterval(() => {
+        if (!playbackWanted || userRequestedPause || !audioPlayer.src || audioPlayer.ended) {
+            lastTime = audioPlayer.currentTime;
+            lastMoveAt = Date.now();
+            return;
+        }
+        
+        // Browser paused it in the background: ask it to continue
+        if (audioPlayer.paused) {
+            audioPlayer.play()
+                .then(() => { isPlaying = true; updatePlayButtons(); })
+                .catch(() => {});
+            return;
+        }
+        
+        // Still "playing" but the position has stopped moving: the stream stalled
+        if (audioPlayer.currentTime !== lastTime) {
+            lastTime = audioPlayer.currentTime;
+            lastMoveAt = Date.now();
+            return;
+        }
+        if (Date.now() - lastMoveAt > 15000 && navigator.onLine) {
+            console.log("Playback stalled, reconnecting at", audioPlayer.currentTime);
+            lastMoveAt = Date.now();
+            reconnectAtCurrentPosition();
+        }
+    }, 3000);
 }
 
 // Lock-screen / notification controls
@@ -824,7 +928,9 @@ function getSongTypeIcon(type) {
     }
 }
 
-// Get display title based on type - UPDATED FOR SMALL FONT SUFFIX
+// Get display title based on type
+// The song name and the version suffix are separate spans, so a long name is shortened
+// with "..." while "(Male)", "(Female)" etc. stays visible on the same line.
 function getTitleForType(song, type, context = "default") {
     if (!song || !song.title) return "Unknown Song";
     
@@ -835,19 +941,15 @@ function getTitleForType(song, type, context = "default") {
         return baseTitle;
     }
     
-    // Only add version suffix for audio types in other contexts
-    if (type === "male") {
-        return `${baseTitle} <span class="version-suffix">(Male)</span>`;
-    } else if (type === "female") {
-        return `${baseTitle} <span class="version-suffix">(Female)</span>`;
-    } else if (type === "duet") {
-        return `${baseTitle} <span class="version-suffix">(Duet)</span>`;
-    } else if (type === "song") {
-        return `${baseTitle} <span class="version-suffix">(Song)</span>`;
-    } 
+    const titleMain = `<span class="title-main">${baseTitle}</span>`;
+    const suffixes = { male: "Male", female: "Female", duet: "Duet", song: "Song" };
     
-    // For list, favourite, podcast, music - return plain title
-    return baseTitle;
+    if (suffixes[type]) {
+        return `${titleMain} <span class="version-suffix">(${suffixes[type]})</span>`;
+    }
+    
+    // list, favourite, podcast, music: plain name, still wrapped so long names shorten with "..."
+    return titleMain;
 }
 
 // Get display artist name based on type
@@ -874,6 +976,20 @@ function getAudioForType(song, type) {
         return song.audio[type];
     }
     return null;
+}
+
+// Audio versions a song really has, in priority order (male, female, duet, song)
+function getAvailableAudioVersions(song) {
+    if (!song || !song.availableTypes) return [];
+    return AUDIO_TYPES.filter(type =>
+        song.availableTypes.includes(type) && getAudioForType(song, type)
+    );
+}
+
+// The version a song is set to when it is selected: its first available audio version
+function getDefaultVersion(song) {
+    const versions = getAvailableAudioVersions(song);
+    return versions.length > 0 ? versions[0] : null;
 }
 
 // Filter songs - show songs that have the requested type
@@ -1276,6 +1392,8 @@ function setCorrectActiveState(songId, versionType) {
             slide.classList.remove('active');
         }
     });
+    
+    updateCarouselVersionButtons();
 }
 
 // Update UI for selected song - ENHANCED
@@ -1821,6 +1939,7 @@ function renderCarousel() {
                 <div class="carousel-info">
                     <h4 class="carousel-title">${displayTitle}</h4>
                     <p class="carousel-artist">${cleanArtist}</p>
+                    ${buildCarouselVersionBar(song)}
                 </div>
             </div>
         `;
@@ -1839,12 +1958,92 @@ function renderCarousel() {
             // FIX: Find the correct index in the ORIGINAL songs array
             const originalIndex = songs.findIndex(s => s.id === song.id);
             if (originalIndex >= 0) {
-                setActiveSong(originalIndex);
+                setActiveSong(originalIndex, false);
             }
         });
         
         carouselContainer.appendChild(slide);
     });
+}
+
+// ==================== CAROUSEL VERSION BUTTONS ====================
+// The same version icons as the song list, shown at the bottom of every carousel slide
+function buildCarouselVersionBar(song) {
+    const iconFor = { male: "fas fa-mars", female: "fas fa-venus", duet: "fas fa-venus-mars", song: "fas fa-music" };
+    const titleFor = { male: "Male Version", female: "Female Version", duet: "Duet Version", song: "Original Version" };
+    
+    let html = "";
+    getAvailableAudioVersions(song).forEach(type => {
+        html += `<button class="carousel-version-btn" data-id="${song.id}" data-type="${type}" title="${titleFor[type]}">
+                        <i class="${iconFor[type]}"></i>
+                    </button>`;
+    });
+    
+    if (song.availableTypes.includes("podcast") && song.lyrics && song.lyrics.trim() !== "") {
+        html += `<button class="carousel-version-btn" data-id="${song.id}" data-type="podcast" title="Show Lyrics">
+                        <i class="fas fa-podcast"></i>
+                    </button>`;
+    }
+    
+    const isFavorite = favoriteSongs.includes(song.id);
+    html += `<button class="carousel-version-btn" data-id="${song.id}" data-type="favourite" title="${isFavorite ? "Remove from Favorites" : "Add to Favorites"}">
+                        <i class="${isFavorite ? "fas" : "far"} fa-heart"></i>
+                    </button>`;
+    
+    return `<div class="carousel-versions">${html}</div>`;
+}
+
+// Highlight the version that is playing and the heart state, in every carousel slide
+function updateCarouselVersionButtons() {
+    document.querySelectorAll(".carousel-version-btn").forEach(btn => {
+        const songId = parseInt(btn.dataset.id);
+        const type = btn.dataset.type;
+        
+        if (type === "favourite") {
+            const fav = favoriteSongs.includes(songId);
+            btn.classList.toggle("active", fav);
+            const icon = btn.querySelector("i");
+            if (icon) icon.className = `${fav ? "fas" : "far"} fa-heart`;
+            return;
+        }
+        
+        const song = songs.find(s => s.id === songId);
+        btn.classList.toggle("active", !!song && song.active && song.currentType === type);
+    });
+}
+
+// A version button on a carousel slide: select that version, do not start playback
+function handleCarouselVersionClick(songId, versionType) {
+    markUserInteraction();
+    
+    if (versionType === "favourite") {
+        toggleFavorite(songId);
+        updateCarouselVersionButtons();
+        return;
+    }
+    
+    const songIndex = songs.findIndex(s => s.id === songId);
+    if (songIndex < 0) return;
+    const song = songs[songIndex];
+    
+    if (versionType === "podcast") {
+        const displayTitle = getTitleForType(song, song.currentType);
+        const cleanArtist = getArtistForType(song, song.currentType);
+        loadLyrics(song.lyrics, displayTitle, cleanArtist);
+        lyricsModal.classList.add("active");
+        return;
+    }
+    
+    lastClickedSongId = songId;
+    lastActiveSongId = songId;
+    lastActiveSongType = versionType;
+    currentSongIndex = songIndex;
+    
+    song.currentType = versionType;
+    setPlayButtonForType(versionType);
+    setCorrectActiveState(songId, versionType);
+    loadSong(songIndex, false);
+    updateCarouselVersionButtons();
 }
 
 // ==================== FIXED: Create Song Item ====================
@@ -1951,7 +2150,7 @@ function createSongItem(song, index) {
     
     if (currentFilterType === "list" || currentMusicDirector || isSearchActive) {
         // In list mode, music director mode, or search mode: Show plain title and clean artist name
-        displayTitle = song.title;
+        displayTitle = `<span class="title-main">${song.title}</span>`;
         artistName = getArtistForType(song, currentType);
     } else {
         // In other modes: Show versioned title with HTML and clean artist name
@@ -2097,7 +2296,7 @@ function createSongItem(song, index) {
             setCorrectActiveState(songId, versionType);
             
             // FIX: Use the original songIndex
-            loadSong(songIndex, isAutoPlayEnabled && !isSearchActive);
+            loadSong(songIndex, false); // selecting a version never starts playback; Play does
             
             // When in search mode (mobile or desktop), DO NOT change the filter
             if (isSearchActive || isMobileSearchOpen) {
@@ -2195,7 +2394,7 @@ function createSongItem(song, index) {
         // FIX: Find the correct index in the ORIGINAL songs array
         const originalIndex = songs.findIndex(s => s.id === songId);
         if (originalIndex >= 0) {
-            setActiveSong(originalIndex);
+            setActiveSong(originalIndex, false);
             
             // If in search mode, update the search results WITHOUT changing filter
             if (isSearchActive || isMobileSearchOpen) {
@@ -2484,7 +2683,8 @@ function loadSong(index, autoPlay = true) {
             console.log("Loading audio from:", audioPath);
             showLoadingPopup(cleanArtist);
             
-            // Stop current audio
+            // Stop current audio (a new song does not resume the old one)
+            playbackWanted = false;
             audioPlayer.pause();
             audioPlayer.currentTime = 0;
             isPlaying = false;
@@ -2552,7 +2752,7 @@ function loadSong(index, autoPlay = true) {
 
 
                 // Network drop while playing (common in sleep mode): reconnect and resume
-                if (navigator.onLine && audioPlayer.error && audioPlayer.error.code === 2 && isPlaying && mediaRecoveryCount < 5) {
+                if (navigator.onLine && audioPlayer.error && audioPlayer.error.code === 2 && playbackWanted && mediaRecoveryCount < 60) {
                     mediaRecoveryCount++;
                     const resumeAt = audioPlayer.currentTime || 0;
                     const resumeSrc = audioPlayer.src;
@@ -2681,7 +2881,10 @@ function setActiveSong(index, allowAutoPlay = true) {
     
     currentSongIndex = index;
     const song = songs[index];
-    const currentType = song.currentType || song.availableTypes[0];
+    // Selecting a song always picks its first audio version (male > female > duet > song)
+    const currentType = getDefaultVersion(song) || song.currentType || song.availableTypes[0];
+    song.currentType = currentType;
+    setPlayButtonForType(currentType);
     
     // Update last clicked IDs
     lastClickedSongId = songs[index].id;
@@ -3282,7 +3485,7 @@ function setupAudioEvents() {
     
     audioPlayer.addEventListener('pause', () => {
         // A pause the browser did on its own (screen off / background), not the user
-        const involuntary = !userRequestedPause && isPlaying && !audioPlayer.ended;
+        const involuntary = !userRequestedPause && playbackWanted && !audioPlayer.ended;
 
         isPlaying = false;
         updateSongArtRotation();
@@ -3306,6 +3509,7 @@ function setupAudioEvents() {
     
     audioPlayer.addEventListener('ended', () => {
         isPlaying = false;
+        playbackWanted = false;
         updatePlayButtons();
         stopProgressUpdate();
         
@@ -3564,6 +3768,7 @@ function renderCarouselForSearch(songsToShow) {
                 <div class="carousel-info">
                     <h4 class="carousel-title">${displayTitle}</h4>
                     <p class="carousel-artist">${cleanArtist}</p>
+                    ${buildCarouselVersionBar(song)}
                 </div>
             </div>
         `;
@@ -3580,7 +3785,7 @@ function renderCarouselForSearch(songsToShow) {
             // FIX: Find the correct index in the ORIGINAL songs array
             const originalIndex = songs.findIndex(s => s.id === song.id);
             if (originalIndex >= 0) {
-                setActiveSong(originalIndex);
+                setActiveSong(originalIndex, false);
             }
         });
         
@@ -3777,6 +3982,14 @@ function setupEventListeners() {
 
     // Playback control buttons
     mobilePlayBtn.addEventListener('click', togglePlayPause);
+    
+    // Version buttons on carousel slides (capture phase so the slide's own click does not fire)
+    carouselContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('.carousel-version-btn');
+        if (!btn) return;
+        e.stopPropagation();
+        handleCarouselVersionClick(parseInt(btn.dataset.id), btn.dataset.type);
+    }, true);
     mobilePrevBtn.addEventListener('click', playPrevSong);
     mobileNextBtn.addEventListener('click', playNextSong);
 
@@ -3972,6 +4185,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 setupMediaSession();
+startPlaybackWatchdog();
 
 document.addEventListener('DOMContentLoaded', init);
 
