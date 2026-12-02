@@ -1058,7 +1058,7 @@ main {
 
 /* Now Playing Section */
 .now-playing {
-    margin-bottom: 25px;
+    margin-bottom: 0px;
     text-align: center;
 }
 
