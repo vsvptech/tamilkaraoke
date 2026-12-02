@@ -1,6 +1,6 @@
 {
-  "name": "Chillax Tamil Karaoke",
-  "short_name": "Chillax Karaoke",
+  "name": "Tamil Karaoke",
+  "short_name": "Tamil Karaoke",
   "description": "Tamil Karaoke Player with Background Audio Support",
   "start_url": "./index.html",
   "display": "standalone",
