@@ -5,6 +5,20 @@ function getFirebaseUrl(path) {
     return `https://firebasestorage.googleapis.com/v0/b/${FIREBASE_BUCKET}/o/${encodeURIComponent(path)}?alt=media`;
 }
 const songs = [
+		{ 
+        id: 236,
+        title: "Ilaiya Nila",
+        artist: "Payanangal Mudivadhillai",
+        music: "Ilaiyaraaja", 
+        image: "images/Payanangal-Mudivadhillai.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/IlaiyaNila-Male.mp3"),
+          //  female: getFirebaseUrl("songs/female/IlaiyaNila-Female.mp3"),
+          // duet: getFirebaseUrl("songs/duet/IlaiyaNila-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/IlaiyaNila-Song.mp3")        },  
+        lyrics: "lyrics/IlaiyaNila.txt",
+        availableTypes: ["male", "song", "podcast"],
+    },
 	{ 
         id: 235,
         title: "Chinna Chinna Vanna Kuyil",
