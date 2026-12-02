@@ -241,6 +241,7 @@ header {
     /* Prevent wrapping - keep everything in single line */
     flex-wrap: nowrap;
     min-height: 60px;
+    border-radius: 12px;
 }
 
 .now-playing {
@@ -2132,3 +2133,62 @@ main {
     opacity: 0.4;
     cursor: not-allowed;
 }
+
+/* ===== Song name shortened with "..." while the version stays visible (e.g. "Naan Thedum Seven... (Male)") ===== */
+.song-item-title,
+.mobile-song-title {
+    display: flex;
+    align-items: baseline;
+    min-width: 0;
+}
+
+.song-item-title .title-main,
+.mobile-song-title .title-main {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.song-item-title .version-suffix,
+.mobile-song-title .version-suffix {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    margin-left: 4px;
+}
+
+/* ===== Version buttons at the bottom of each carousel slide ===== */
+.carousel-versions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.carousel-version-btn {
+    min-width: 34px;
+    height: 30px;
+    padding: 0 8px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #4a148c;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    transition: var(--transition);
+}
+
+.carousel-version-btn:hover {
+    background: #ffffff;
+}
+
+.carousel-version-btn.active {
+    background: var(--primary-color);
+    color: #ffffff;
+}
+
