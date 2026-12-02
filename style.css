@@ -1121,6 +1121,7 @@ main {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    border-radius: 18px;
 }
 
 .mobile-player-info {
@@ -2503,4 +2504,215 @@ main {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 18px;
     }
+}
+
+/* ==================== MUSIC DIRECTOR PAGE: round photo with border ==================== */
+.music-director-list {
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.music-director-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.music-director-item:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary-color);
+    box-shadow: 0 8px 20px rgba(106, 17, 203, 0.15);
+}
+
+.music-director-item.active {
+    background: linear-gradient(135deg, rgba(106, 17, 203, 0.18), rgba(37, 117, 252, 0.12));
+    border-color: var(--primary-color);
+}
+
+/* Round photo with a gradient border */
+.music-director-avatar {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.music-director-avatar img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--card-bg);
+    background: var(--card-bg);
+}
+
+.music-director-initials {
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--player-bg);
+    color: var(--primary-color);
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    border: 3px solid var(--card-bg);
+}
+
+.music-director-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.music-director-name {
+    font-family: 'Poppins', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.music-director-count {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+}
+
+.music-director-arrow {
+    color: var(--primary-color);
+    opacity: 0.6;
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    .music-director-container {
+        max-width: 760px;
+    }
+
+    .music-director-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ==================== MUSIC DIRECTOR PAGE: phone fit ==================== */
+@media (max-width: 767px) {
+    .music-director-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .music-director-item {
+        width: 100%;
+        min-width: 0;
+        gap: 14px;
+        padding: 10px 12px;
+    }
+
+    .music-director-avatar {
+        width: 64px;
+        height: 64px;
+    }
+
+    .music-director-initials {
+        font-size: 17px;
+    }
+}
+
+/* ==================== MUSIC DIRECTOR CARDS: own colour per director ==================== */
+.music-director-item {
+    background: linear-gradient(135deg,
+        hsl(var(--director-hue, 260) 90% 96%),
+        hsl(calc(var(--director-hue, 260) + 45) 90% 91%));
+    border: 1px solid hsl(var(--director-hue, 260) 70% 78%);
+    box-shadow: 0 4px 14px hsla(var(--director-hue, 260), 70%, 50%, 0.12);
+}
+
+.music-director-item:hover {
+    border-color: hsl(var(--director-hue, 260) 75% 55%);
+    box-shadow: 0 10px 22px hsla(var(--director-hue, 260), 80%, 50%, 0.28);
+}
+
+.music-director-item.active {
+    background: linear-gradient(135deg,
+        hsl(var(--director-hue, 260) 90% 88%),
+        hsl(calc(var(--director-hue, 260) + 45) 90% 82%));
+    border-color: hsl(var(--director-hue, 260) 75% 50%);
+}
+
+.music-director-avatar {
+    background: linear-gradient(135deg,
+        hsl(var(--director-hue, 260) 85% 52%),
+        hsl(calc(var(--director-hue, 260) + 60) 85% 58%));
+    box-shadow: 0 4px 12px hsla(var(--director-hue, 260), 80%, 45%, 0.35);
+}
+
+.music-director-initials {
+    background: hsl(var(--director-hue, 260) 80% 94%);
+    color: hsl(var(--director-hue, 260) 80% 36%);
+}
+
+.music-director-name {
+    color: hsl(var(--director-hue, 260) 55% 20%);
+}
+
+.music-director-count {
+    color: hsl(var(--director-hue, 260) 35% 38%);
+}
+
+.music-director-arrow {
+    color: hsl(var(--director-hue, 260) 75% 42%);
+    opacity: 0.85;
+}
+
+.dark-mode .music-director-item {
+    background: linear-gradient(135deg,
+        hsl(var(--director-hue, 260) 45% 22%),
+        hsl(calc(var(--director-hue, 260) + 45) 45% 16%));
+    border-color: hsl(var(--director-hue, 260) 45% 34%);
+}
+
+.dark-mode .music-director-initials {
+    background: hsl(var(--director-hue, 260) 35% 18%);
+    color: hsl(var(--director-hue, 260) 90% 85%);
+}
+
+.dark-mode .music-director-name {
+    color: #ffffff;
+}
+
+.dark-mode .music-director-count {
+    color: hsl(var(--director-hue, 260) 50% 82%);
+}
+
+.dark-mode .music-director-arrow {
+    color: hsl(var(--director-hue, 260) 90% 80%);
+}
+
+/* ==================== BOTTOM PLAYER: attractive background ==================== */
+.mobile-player-controls {
+    background: linear-gradient(120deg, #fdf0ff 0%, #e8e6ff 45%, #dff6ff 100%);
+    border-top: 1px solid rgba(106, 17, 203, 0.18);
+    box-shadow: 0 -6px 18px rgba(106, 17, 203, 0.14);
+}
+
+.dark-mode .mobile-player-controls {
+    background: linear-gradient(120deg, #2a1640 0%, #1b1f3b 50%, #102a3d 100%);
+    border-top: 1px solid rgba(138, 43, 226, 0.35);
 }
