@@ -2192,3 +2192,315 @@ main {
     color: #ffffff;
 }
 
+/* ==================== 1) MOBILE BIG TITLE: one line, name cut with " …", version beside it ==================== */
+@media (max-width: 767px) {
+    #songTitleDisplay {
+        font-size: 20px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #songTitleDisplay .title-main {
+        white-space: nowrap;
+    }
+
+    #songTitleDisplay .version-suffix {
+        font-size: 0.8em;
+        opacity: 0.85;
+        margin-left: 2px;
+    }
+}
+
+/* ==================== 2) SONG LIST: card grid as in the design ==================== */
+.song-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 4px 10px 16px;
+}
+
+@media (min-width: 768px) {
+    .song-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+.song-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 18px 10px 12px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #eef6ff 0%, #ffffff 100%);
+    border: 1px solid #bfdbfe !important;
+    box-shadow: 0 6px 16px rgba(30, 64, 175, 0.08);
+    text-align: center;
+}
+
+.song-item:nth-child(4n+2) {
+    background: linear-gradient(160deg, #f5efff 0%, #ffffff 100%);
+    border-color: #ddd6fe !important;
+}
+
+.song-item:nth-child(4n+3) {
+    background: linear-gradient(160deg, #fff4e8 0%, #ffffff 100%);
+    border-color: #fed7aa !important;
+}
+
+.song-item:nth-child(4n) {
+    background: linear-gradient(160deg, #ecfbf3 0%, #ffffff 100%);
+    border-color: #bbf7d0 !important;
+}
+
+.song-item.active {
+    background: linear-gradient(160deg, rgba(106, 17, 203, 0.18) 0%, #ffffff 100%);
+    border-color: var(--primary-color) !important;
+}
+
+/* Round album art with a soft halo ring */
+.song-item-art {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.9), 0 0 0 7px rgba(99, 102, 241, 0.18);
+}
+
+.song-item-info {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.song-item-title {
+    width: 100%;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0b2a5b;
+    margin-bottom: 2px;
+}
+
+.song-item-artist {
+    width: 100%;
+    font-size: 13px;
+    text-align: center;
+}
+
+.song-item .version-selector {
+    justify-content: center;
+    width: auto;
+    margin-top: 6px;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+/* Favourite heart in the top-right corner of the card */
+.song-item-type {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: auto;
+    font-size: 16px;
+}
+
+/* Round arrow at the bottom of the card, as in the design */
+.song-item::after {
+    content: "\f054";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--primary-color);
+    background: rgba(106, 17, 203, 0.12);
+    margin-top: 4px;
+}
+
+.dark-mode .song-item {
+    background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+    border-color: #334155 !important;
+}
+
+.dark-mode .song-item-title {
+    color: #e2e8f0;
+}
+
+/* ==================== 3) PROGRESS BAR: bigger touch area, visible thumb, drag to seek ==================== */
+.progress-bar {
+    position: relative;
+    height: auto;
+    padding: 9px 0;
+    margin-top: 2px;
+    background-color: transparent;
+    background-clip: content-box;
+    overflow: visible;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+}
+
+.progress-bar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 9px;
+    height: 6px;
+    border-radius: 3px;
+    background-color: var(--border-color);
+}
+
+.progress {
+    position: relative;
+    z-index: 1;
+    height: 6px;
+}
+
+.progress::after {
+    content: "";
+    position: absolute;
+    right: -7px;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.progress-bar.seeking .progress {
+    transition: none;
+}
+
+/* ==================== LIST / GRID VIEW TOGGLE ==================== */
+.view-toggle {
+    display: none;
+    align-items: center;
+    gap: 14px;
+}
+
+.view-btn {
+    background: none;
+    border: none;
+    width: 34px;
+    height: 30px;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.view-btn.active {
+    background: rgba(106, 17, 203, 0.12);
+    color: var(--primary-color);
+}
+
+/* Mobile only */
+@media (max-width: 767px) {
+    .view-toggle {
+        display: flex;
+    }
+
+    /* Grid view (default): 2 cards per row, 6 version icons on one line */
+    .song-list.view-grid .song-item {
+        padding: 18px 8px 12px;
+    }
+
+    .song-list.view-grid .song-item .version-selector {
+        gap: 3px;
+        justify-content: center;
+    }
+
+    .song-list.view-grid .song-item .version-btn {
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        font-size: 11px;
+        flex: 0 0 auto;
+    }
+
+    /* List view: one song per row */
+    .song-list.view-list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        padding: 4px 10px 16px;
+    }
+
+    .song-list.view-list .song-item {
+        flex-direction: row;
+        align-items: center;
+        text-align: left;
+        gap: 12px;
+        padding: 10px 40px 10px 12px;
+    }
+
+    .song-list.view-list .song-item::after {
+        display: none;
+    }
+
+    .song-list.view-list .song-item-art {
+        width: 56px;
+        height: 56px;
+    }
+
+    .song-list.view-list .song-item-info {
+        flex: 1 1 auto;
+        width: auto;
+        align-items: flex-start;
+        min-width: 0;
+    }
+
+    .song-list.view-list .song-item-title {
+        justify-content: flex-start;
+        font-size: 15px;
+    }
+
+    .song-list.view-list .song-item-artist {
+        text-align: left;
+    }
+
+    .song-list.view-list .song-item .version-selector {
+        justify-content: flex-start;
+        gap: 3px;
+    }
+
+    .song-list.view-list .song-item .version-btn {
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        font-size: 11px;
+        flex: 0 0 auto;
+    }
+
+    .song-list.view-list .song-item-type {
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+    }
+}
+
+/* Desktop: 4 song cards per row */
+@media (min-width: 1024px) {
+    .song-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+    }
+}
