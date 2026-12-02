@@ -174,6 +174,39 @@ const musicDirectors = [
     "Yuvan Shankar Raja"
 ];
 
+// Photo for each music director, stored in the musicdirector/ folder of the repository
+const MUSIC_DIRECTOR_FOLDER = 'musicdirector/';
+const musicDirectorImages = {
+    "A R Rahman": "arrahman.jpg",
+    "Anirudh Ravichander": "anirudh.jpg",
+    "Bharani": "bharani.jpg",
+    "Bharathwaj": "bharadwaj.jpg",
+    "Deva": "deva.jpg",
+    "Devi Sri Prasad": "deviprasad.jpg",
+    "Devendran": "devendran.jpg",
+    "D Imman": "imman.jpg",
+    "Dhibu Ninan Thomas": "dhibu.jpg",
+    "G V Prakash Kumar": "gvprakash.jpg",
+    "Gangai Amaran": "gangai.jpg",
+    "Harris Jayaraj": "harris.jpg",
+    "Hiphop Tamizha": "hiphop.jpg",
+    "Ilaiyaraaja": "ilaiyaraaja.jpg",
+    "James Vasanthan": "james.jpg",
+    "Jassie Gift": "jassie.jpg",
+    "Krishna Kumar": "krishna.jpg",
+    "M S Viswanathan": "msv.jpg",
+    "Nivas K Prasanna": "nivas.jpg",
+    "N R Raghunanthan": "nrraghu.jpg",
+    "R P Patnaik": "rppatnaik.jpg",
+    "S A Rajkumar": "sarajkumar.jpg",
+    "Shyam": "shyam.jpg",
+    "Sirpy": "sirpy.jpg",
+    "T Rajendar": "trajendar.jpg",
+    "Vidyasagar": "vidyasagar.jpg",
+    "Vijay Antony": "vijayantony.jpg",
+    "Yuvan Shankar Raja": "yuvan.jpg"
+};
+
 // ==================== BACKGROUND AUDIO SOLUTION ====================
 
 // Initialize enhanced background audio
@@ -800,20 +833,36 @@ function closeMusicDirectorModal() {
     }
 }
 
-// Render music director list
+// Two-letter initials, shown when a director's photo is not available
+function getMusicDirectorInitials(name) {
+    return name.split(' ').filter(Boolean).slice(0, 2).map(word => word[0].toUpperCase()).join('');
+}
+
+// Render music director list: round photo with border, name and number of songs
 function renderMusicDirectorList() {
     if (!musicDirectorList) return;
     
     musicDirectorList.innerHTML = '';
     
-    musicDirectors.forEach(director => {
+    musicDirectors.forEach((director, index) => {
+        const songCount = songs.filter(song => song.music === director).length;
+        const photo = musicDirectorImages[director];
+        
         const directorItem = document.createElement('div');
         directorItem.className = `music-director-item ${currentMusicDirector === director ? 'active' : ''}`;
         directorItem.dataset.director = director;
+        directorItem.style.setProperty('--director-hue', ((index * 137.508) % 360).toFixed(1));
         
         directorItem.innerHTML = `
-            <div class="music-director-bullet"></div>
-            <div class="music-director-name">${director}</div>
+            <div class="music-director-avatar">
+                <span class="music-director-initials">${getMusicDirectorInitials(director)}</span>
+                ${photo ? `<img src="${MUSIC_DIRECTOR_FOLDER}${photo}" alt="${director}" loading="lazy" onerror="this.remove()">` : ''}
+            </div>
+            <div class="music-director-info">
+                <div class="music-director-name">${director}</div>
+                <div class="music-director-count">${songCount} ${songCount === 1 ? 'song' : 'songs'}</div>
+            </div>
+            <i class="fas fa-chevron-right music-director-arrow"></i>
         `;
         
         directorItem.addEventListener('click', () => {
@@ -1029,7 +1078,7 @@ function getTypeDisplayName(type) {
         "male": "Solo Male",
         "female": "Solo Female", 
         "duet": "Duet",
-        "song": "Original Song",
+        "song": "Song",
         "favourite": "Favourites",
         "podcast": "Lyrics",
         "music": "Music Directors",
@@ -4293,23 +4342,23 @@ setupSeekBar(mobileProgressBar);
 /* ==================== LIST / GRID VIEW TOGGLE (mobile) ==================== */
 const listViewBtn = document.getElementById('listViewBtn');
 const gridViewBtn = document.getElementById('gridViewBtn');
-let songViewMode = 'grid';
+let songViewMode = 'list';
 
 function applySongViewMode(mode) {
-    songViewMode = mode === 'list' ? 'list' : 'grid';
+    songViewMode = mode === 'grid' ? 'grid' : 'list';
     songListContainer.classList.toggle('view-list', songViewMode === 'list');
     songListContainer.classList.toggle('view-grid', songViewMode === 'grid');
     listViewBtn.classList.toggle('active', songViewMode === 'list');
     gridViewBtn.classList.toggle('active', songViewMode === 'grid');
     try {
-        localStorage.setItem('songViewMode', songViewMode);
+        localStorage.setItem('songViewModeV2', songViewMode);
     } catch (e) {}
 }
 
 function setupViewToggle() {
-    let saved = 'grid';
+    let saved = 'list';
     try {
-        saved = localStorage.getItem('songViewMode') || 'grid';
+        saved = localStorage.getItem('songViewModeV2') || 'list';
     } catch (e) {}
     listViewBtn.addEventListener('click', () => applySongViewMode('list'));
     gridViewBtn.addEventListener('click', () => applySongViewMode('grid'));
