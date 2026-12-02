@@ -4366,3 +4366,65 @@ function setupViewToggle() {
 }
 
 setupViewToggle();
+
+// ==================== DESKTOP: permanent side menu + Music Director dropdown ====================
+(function setupDesktopMenu() {
+    const desktopQuery = window.matchMedia('(min-width: 1024px)');
+    const isDesktopView = () => desktopQuery.matches;
+
+    const sidebarEl = document.getElementById('sidebar');
+    const musicItem = sidebarEl ? sidebarEl.querySelector('.menu li[data-type="music"]') : null;
+    if (!sidebarEl || !musicItem) return;
+
+    // Helper item placed directly under "Music Director" to hold the dropdown list
+    const host = document.createElement('li');
+    host.className = 'desktop-music-host';
+    host.innerHTML = '<div class="desktop-music-list" id="desktopMusicList"></div>';
+    musicItem.insertAdjacentElement('afterend', host);
+    const desktopList = document.getElementById('desktopMusicList');
+
+    function closeDesktopMusic() {
+        host.classList.remove('open');
+        musicItem.classList.remove('open');
+    }
+
+    function openDesktopMusic() {
+        // Reuse the existing renderer, pointing it at the dropdown list for this moment
+        const savedList = musicDirectorList;
+        musicDirectorList = desktopList;
+        renderMusicDirectorList();
+        musicDirectorList = savedList;
+
+        host.classList.add('open');
+        musicItem.classList.add('open');
+    }
+
+    // Capture phase on the sidebar: on desktop, handle the Music Director click here
+    // so it toggles the dropdown instead of opening the mobile modal / closing the menu
+    sidebarEl.addEventListener('click', (e) => {
+        if (!isDesktopView()) return;
+
+        const li = e.target.closest('.menu li[data-type]');
+        if (!li) return;
+
+        if (li === musicItem) {
+            e.stopPropagation();
+            markUserInteraction();
+            if (host.classList.contains('open')) {
+                closeDesktopMusic();
+            } else {
+                openDesktopMusic();
+            }
+        } else {
+            // Any other menu item closes the dropdown
+            closeDesktopMusic();
+        }
+    }, true);
+
+    // Picking a director closes the dropdown (selection itself is handled by the existing code)
+    desktopList.addEventListener('click', (e) => {
+        if (e.target.closest('.music-director-item')) {
+            closeDesktopMusic();
+        }
+    });
+})();

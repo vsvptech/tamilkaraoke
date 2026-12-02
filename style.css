@@ -1235,7 +1235,7 @@ main {
 }
 
 .dark-mode .player-title {
-    color: #000 !important;
+    color: #fff !important;
 }
 
 .song-item.active {
@@ -2715,4 +2715,342 @@ main {
 .dark-mode .mobile-player-controls {
     background: linear-gradient(120deg, #2a1640 0%, #1b1f3b 50%, #102a3d 100%);
     border-top: 1px solid rgba(138, 43, 226, 0.35);
+}
+
+/* ==================== DARK MODE FIXES (all screen sizes) ==================== */
+
+/* Player header follows the theme instead of a fixed light colour */
+.dark-mode .player-header {
+    background: var(--card-bg);
+}
+
+/* Logo text is white in dark mode (light mode keeps the gradient) */
+.dark-mode .logo-text {
+    background: none;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+}
+
+/* ==================== DESKTOP (1024px and up) ==================== */
+@media (min-width: 1024px) {
+
+    /* 1) Permanent side menu */
+    .sidebar,
+    .sidebar.active {
+        position: fixed;
+        top: 0;
+        left: 0;
+        transform: none;
+        width: 260px;
+        height: 100vh;
+        padding: 0 0 20px;
+        overflow-y: auto;
+        z-index: 1001;
+        background: linear-gradient(180deg, rgba(106, 17, 203, 0.10), rgba(37, 117, 252, 0.04) 45%, transparent 70%), var(--card-bg);
+        border-right: 1px solid var(--border-color);
+        box-shadow: 4px 0 24px rgba(106, 17, 203, 0.08);
+    }
+
+    .sidebar-header {
+        padding: 22px 20px 16px;
+        margin-bottom: 6px;
+    }
+
+    .sidebar-header .logo img {
+        width: 36px;
+        height: 36px;
+    }
+
+    .app-name {
+        margin-left: 0;
+        flex: 1;
+        padding-left: 10px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .close-btn,
+    .menu-btn {
+        display: none !important;
+    }
+
+    .menu {
+        height: auto;
+        margin-top: 8px;
+        padding: 0 12px;
+    }
+
+    .menu li {
+        padding: 12px 14px;
+        font-size: 15px;
+        border-bottom: none;
+        border-radius: 12px;
+        margin-bottom: 4px;
+    }
+
+    .menu li:hover {
+        background: var(--search-bg);
+        color: var(--primary-color);
+        transform: translateX(3px);
+    }
+
+    .menu li i {
+        width: 20px;
+        text-align: center;
+        color: var(--primary-color);
+    }
+
+    .menu li[data-type="developed"] {
+        margin-top: 18px;
+        margin-bottom: 0;
+        padding: 14px;
+        font-size: 12px;
+        line-height: 1.5;
+        border-top: 1px solid var(--border-color);
+        border-radius: 0;
+    }
+
+    /* Music Director: arrow that flips when the list is open */
+    .menu li[data-type="music"]::after {
+        content: "\f078";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--primary-color);
+        transition: transform 0.3s ease;
+    }
+
+    .menu li[data-type="music"].open::after {
+        transform: rotate(180deg);
+    }
+
+    /* Header and page start to the right of the side menu */
+    .header-content {
+        padding-left: 290px;
+        padding-right: 24px;
+    }
+
+    main {
+        margin-left: 260px;
+        margin-top: 70px;
+    }
+
+    .player-section {
+        padding-top: 0;
+    }
+
+    .now-playing {
+        margin-top: 16px;
+    }
+
+    /* 3) Player header removed on desktop */
+    .player-header {
+        display: none !important;
+    }
+
+    .progress-container {
+        top: 70px;
+    }
+
+    .mobile-player-controls {
+        left: 260px;
+        right: 0;
+        width: auto;
+    }
+
+    /* 4) About page on desktop */
+    .about-modal {
+        left: 260px;
+        width: auto;
+        right: 0;
+        height: 100vh;
+        padding: 30px 24px;
+        background: linear-gradient(135deg, #f3e8ff 0%, #e6f0ff 55%, #e0fbf4 100%);
+    }
+
+    .dark-mode .about-modal {
+        background: linear-gradient(135deg, #1b0b33 0%, #0b1a33 60%, #062a2a 100%);
+    }
+
+    .about-container {
+        max-width: 960px;
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        margin: 0 auto;
+        padding: 0;
+        border-radius: 28px;
+        overflow-y: auto;
+        box-shadow: 0 20px 50px rgba(106, 17, 203, 0.20);
+    }
+
+    .about-header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        padding: 34px 40px;
+        margin-bottom: 0;
+        border-bottom: none;
+        background: linear-gradient(120deg, var(--primary-color), var(--secondary-color));
+    }
+
+    .about-title {
+        color: #ffffff;
+        font-size: 30px;
+    }
+
+    .close-about {
+        color: #ffffff;
+    }
+
+    .about-content {
+        padding: 30px 40px 40px;
+    }
+
+    .about-content h3 {
+        color: var(--primary-color);
+        font-size: 20px;
+        margin-top: 26px;
+    }
+
+    .about-content ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding: 0;
+        margin-top: 12px;
+        list-style: none;
+    }
+
+    .about-content li {
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .app-version {
+        margin-top: 36px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+        text-align: center;
+    }
+
+    /* 5) Music Director dropdown under the side menu item */
+    .menu li.desktop-music-host.open {
+        display: block;
+    }
+
+    .desktop-music-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 420px;
+        overflow-y: auto;
+        padding: 6px 2px 4px;
+        animation: desktopDropdownIn 0.25s ease;
+    }
+
+    .desktop-music-list .music-director-item {
+        padding: 8px 10px;
+        gap: 12px;
+        border-radius: 14px;
+    }
+
+    .desktop-music-list .music-director-avatar {
+        width: 44px;
+        height: 44px;
+    }
+
+    .desktop-music-list .music-director-initials {
+        font-size: 14px;
+    }
+
+    .desktop-music-list .music-director-name {
+        font-size: 14px;
+    }
+
+    .desktop-music-list .music-director-count {
+        font-size: 12px;
+    }
+
+    .desktop-music-list .music-director-arrow {
+        display: none;
+    }
+}
+
+@keyframes desktopDropdownIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Dropdown host is an empty helper item; hidden unless opened on desktop */
+.menu li.desktop-music-host {
+    display: none;
+    padding: 0;
+    margin: 0 0 6px;
+    border: none;
+    background: transparent;
+}
+
+.menu li.desktop-music-host:hover {
+    background: transparent;
+    transform: none;
+}
+
+/* ==================== DESKTOP FIX-UPS (round 2) ==================== */
+@media (min-width: 1024px) {
+
+    /* Content area: fill the space right of the side menu (was 100% + 260px margin, so it overflowed) */
+    main {
+        width: calc(100% - 260px);
+        max-width: calc(100% - 260px);
+        overflow-x: hidden;
+    }
+
+    .player-section {
+        width: 100%;
+    }
+
+    /* Logo text is already in the side menu, so hide the one beside the search bar */
+    .header-content > .logo {
+        display: none !important;
+    }
+
+    /* Right arrow at the end of each side menu item from Song List to About */
+    .menu li[data-type="list"]::after,
+    .menu li[data-type="male"]::after,
+    .menu li[data-type="female"]::after,
+    .menu li[data-type="duet"]::after,
+    .menu li[data-type="song"]::after,
+    .menu li[data-type="favourite"]::after,
+    .menu li[data-type="about"]::after {
+        content: "\f054";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--text-secondary);
+        opacity: 0.7;
+    }
+}
+
+/* Side menu logo text turns white in dark mode */
+.dark-mode .app-name {
+    background: none;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
 }
