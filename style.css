@@ -191,10 +191,11 @@ header {
     left: 0;
     width: 100%;
     background-color: var(--card-bg);
-    padding: 5px;
+    padding: 2px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
     z-index: 999;
     display: none;
+    margin-top: -4px;
 }
 
 .mobile-search-container.active {
@@ -2817,7 +2818,7 @@ main {
 
     /* Music Director: arrow that flips when the list is open */
     .menu li[data-type="music"]::after {
-        content: "\f078";
+        content: "\f054";
         font-family: "Font Awesome 6 Free";
         font-weight: 900;
         margin-left: auto;
@@ -3053,4 +3054,199 @@ main {
     background: none;
     color: #ffffff;
     -webkit-text-fill-color: #ffffff;
+}
+
+/* ==================== REQUESTED UPDATES ==================== */
+
+/* 1) "Now Playing" header row: full-width background on desktop and mobile */
+.player-header {
+    display: flex;
+    width: 100%;
+    max-width: none;
+    margin-top: -17px;
+    left: 0;
+    right: 0;
+    border-radius: 12px;
+    background: #F8F8FF;
+    padding: 12px 20px;
+}
+
+.dark-mode .player-header {
+    background: var(--card-bg);
+}
+
+/* 3) Mobile: search box stays permanently at the top, player row sticks under it */
+@media (max-width: 767px) {
+    .mobile-search-toggle {
+        display: none !important;
+    }
+
+    .mobile-search-container {
+        display: block !important;
+        top: 53px;
+    }
+
+    main {
+        margin-top: 118px;
+    }
+
+    .player-section {
+        padding-top: 0;
+    }
+
+    .player-header {
+        position: sticky;
+        top: 100px;
+        z-index: 90;
+    }
+
+    .progress-container {
+        top: 172px;
+    }
+}
+
+@media (max-width: 480px) {
+    .player-header {
+        padding: 8px 10px;
+    }
+
+    .progress-container {
+        top: 160px;
+    }
+}
+
+/* 3) Desktop: player row and search stay at the top while scrolling */
+@media (min-width: 1024px) {
+    .player-header {
+        display: flex !important;
+        position: sticky;
+        top: 72px;
+        padding: 12px 24px;
+    }
+
+    /* overflow on main would make it the scroll box and break sticky */
+    main {
+        overflow: visible;
+    }
+
+    .progress-container {
+        top: 134px;
+    }
+
+    /* 4) Music Director list: 4 items per row on desktop */
+    .music-director-container {
+        max-width: 1480px;
+    }
+
+    .music-director-modal .music-director-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+    }
+}
+
+/* 5) Mobile sidebar: '>' at the end of every menu item (Developed line excluded) */
+@media (max-width: 1023px) {
+    .menu li:not(.desktop-music-host):not([data-type="developed"])::after {
+        content: "\f054";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--text-secondary);
+        opacity: 0.7;
+    }
+}
+
+/* 2) Search box above the Music Director list (modal and desktop dropdown) */
+.music-director-search {
+    position: relative;
+    margin: 0 0 12px;
+}
+
+.music-director-search-input {
+    width: 100%;
+    padding: 12px 44px 12px 42px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    background: var(--search-bg);
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: var(--transition);
+}
+
+.music-director-search-input:focus {
+    border-color: var(--primary-color);
+}
+
+.music-director-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+.music-director-search-clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.music-director-search-clear:hover {
+    color: var(--primary-color);
+}
+
+.music-director-search.has-value .music-director-search-clear {
+    display: flex;
+}
+
+.music-director-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 24px 0;
+}
+
+/* ==================== FIX ROUND 2 ==================== */
+
+/* A) Mobile: the top search bar must sit BELOW the side menu.
+   The side menu is z-index 999 inside the header; the search bar was 999 too and, coming later in the DOM, was painted on top. */
+.mobile-search-container {
+    z-index: 990;
+}
+
+/* B) Music Directors popup: title and search box stay fixed, only the list scrolls.
+   Works the same on mobile and desktop. */
+.music-director-container {
+    display: flex;
+    flex-direction: column;
+    max-height: min(88vh, 900px);
+    overflow: hidden;
+}
+
+.music-director-header,
+.music-director-search {
+    flex-shrink: 0;
+}
+
+.music-director-modal .music-director-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 4px 8px;
 }

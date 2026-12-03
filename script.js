@@ -100,6 +100,8 @@ let playbackWanted = false;
 // Music Director variables
 let currentMusicDirector = null;
 let musicDirectorSongs = [];
+// Text typed in the Music Director search box (modal and desktop dropdown share it)
+let musicDirectorQuery = '';
 
 // Store the LAST CLICKED song ID
 let lastClickedSongId = null;
@@ -830,6 +832,7 @@ function openMusicDirectorModal() {
 function closeMusicDirectorModal() {
     if (musicDirectorModal) {
         musicDirectorModal.classList.remove('active');
+        setMusicDirectorQuery('');
     }
 }
 
@@ -838,13 +841,66 @@ function getMusicDirectorInitials(name) {
     return name.split(' ').filter(Boolean).slice(0, 2).map(word => word[0].toUpperCase()).join('');
 }
 
+// Search box with icon and X, placed above the Music Director list
+function buildMusicDirectorSearch() {
+    const wrap = document.createElement('div');
+    wrap.className = 'music-director-search';
+    wrap.innerHTML = `
+        <i class="fas fa-search music-director-search-icon"></i>
+        <input type="text" class="music-director-search-input" placeholder="Search music director..." autocomplete="off">
+        <button type="button" class="music-director-search-clear" aria-label="Clear search">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    const input = wrap.querySelector('.music-director-search-input');
+    input.value = musicDirectorQuery;
+    wrap.classList.toggle('has-value', musicDirectorQuery.length > 0);
+
+    input.addEventListener('input', () => setMusicDirectorQuery(input.value));
+    wrap.querySelector('.music-director-search-clear').addEventListener('click', () => {
+        setMusicDirectorQuery('');
+        input.focus();
+    });
+    return wrap;
+}
+
+// Keep every search box in sync and re-render the directors for the new text
+function setMusicDirectorQuery(value) {
+    musicDirectorQuery = value;
+    document.querySelectorAll('.music-director-search').forEach(wrap => {
+        const input = wrap.querySelector('.music-director-search-input');
+        if (input.value !== value) input.value = value;
+        wrap.classList.toggle('has-value', value.length > 0);
+    });
+
+    const savedList = musicDirectorList;
+    if (savedList) renderMusicDirectorList();
+
+    const dropdownList = document.getElementById('desktopMusicList');
+    if (dropdownList) {
+        musicDirectorList = dropdownList;
+        renderMusicDirectorList();
+        musicDirectorList = savedList;
+    }
+}
+
 // Render music director list: round photo with border, name and number of songs
 function renderMusicDirectorList() {
     if (!musicDirectorList) return;
     
     musicDirectorList.innerHTML = '';
     
-    musicDirectors.forEach((director, index) => {
+    const query = musicDirectorQuery.trim().toLowerCase();
+    const visibleDirectors = musicDirectors
+        .map((director, index) => ({ director, index }))
+        .filter(({ director }) => !query || director.toLowerCase().includes(query));
+
+    if (visibleDirectors.length === 0) {
+        musicDirectorList.innerHTML = '<div class="music-director-empty">No music director found</div>';
+        return;
+    }
+
+    visibleDirectors.forEach(({ director, index }) => {
         const songCount = songs.filter(song => song.music === director).length;
         const photo = musicDirectorImages[director];
         
@@ -4382,6 +4438,7 @@ setupViewToggle();
     host.innerHTML = '<div class="desktop-music-list" id="desktopMusicList"></div>';
     musicItem.insertAdjacentElement('afterend', host);
     const desktopList = document.getElementById('desktopMusicList');
+    desktopList.parentNode.insertBefore(buildMusicDirectorSearch(), desktopList);
 
     function closeDesktopMusic() {
         host.classList.remove('open');
@@ -4427,4 +4484,13 @@ setupViewToggle();
             closeDesktopMusic();
         }
     });
+})();
+
+// Search box above the Music Director list in the modal
+(function setupMusicDirectorSearchBox() {
+    const modalList = document.getElementById('musicDirectorList');
+    const before = modalList && modalList.previousElementSibling;
+    if (modalList && !(before && before.classList.contains('music-director-search'))) {
+        modalList.parentNode.insertBefore(buildMusicDirectorSearch(), modalList);
+    }
 })();
