@@ -2446,6 +2446,7 @@ main {
         grid-template-columns: minmax(0, 1fr);
         gap: 10px;
         padding: 4px 10px 16px;
+        margin-top: -18px;
     }
 
     .song-list.view-list .song-item {
