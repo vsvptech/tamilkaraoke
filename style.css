@@ -173,6 +173,7 @@ header {
   border-radius: 10px;
   display: block;
   margin: 0 auto;
+  border: 1px solid #cdc7c7 !important;
 }
 .mobile-search-toggle {
     background: none;
