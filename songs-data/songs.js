@@ -7,7 +7,20 @@ function getFirebaseUrl(path) {
 const songs = [
 
 
-
+		{ 
+        id: 240,
+        title: "Antha Nilava Thaan",
+        artist: "Muthal Mariyathai",
+        music: "Ilaiyaraaja", 
+        image: "images/MuthalMariyathai.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/AnthaNilavaThaan-Male.mp3"),
+            female: getFirebaseUrl("songs/female/AnthaNilavaThaan-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/AnthaNilavaThaan-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/AnthaNilavaThaan-Song.mp3")        },  
+        lyrics: "lyrics/AnthaNilavaThaan.txt",
+        availableTypes: ["male", "song", "female", "duet",  "podcast"],
+    },
 		{ 
         id: 239,
         title: "Arachcha Santhanam",
