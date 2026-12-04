@@ -13,7 +13,7 @@ const songs = [
         title: "Arachcha Santhanam",
         artist: "Chinna Thambi ",
         music: "Ilaiyaraaja", 
-        image: "images/ChinnaThambi.jpg",
+        image: "images/ChinnaThambiprabu.jpg",
         audio: {
            male: getFirebaseUrl("songs/male/ArachchaSanthanam-Male.mp3"),
           //  female: getFirebaseUrl("songs/female/ArachchaSanthanam-Female.mp3"),
