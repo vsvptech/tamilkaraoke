@@ -5,6 +5,51 @@ function getFirebaseUrl(path) {
     return `https://firebasestorage.googleapis.com/v0/b/${FIREBASE_BUCKET}/o/${encodeURIComponent(path)}?alt=media`;
 }
 const songs = [
+
+
+
+		{ 
+        id: 239,
+        title: "Arachcha Santhanam",
+        artist: "Chinna Thambi ",
+        music: "Ilaiyaraaja", 
+        image: "images/ChinnaThambi.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/ArachchaSanthanam-Male.mp3"),
+          //  female: getFirebaseUrl("songs/female/ArachchaSanthanam-Female.mp3"),
+          // duet: getFirebaseUrl("songs/duet/ArachchaSanthanam-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/ArachchaSanthanam-Song.mp3")        },  
+        lyrics: "lyrics/ArachchaSanthanam.txt",
+        availableTypes: ["male", "song", "podcast"],
+    },
+			{ 
+        id: 238,
+        title: "Manmatha Raasa",
+        artist: "Thiruda Thirudi",
+        music: "Dhina", 
+        image: "images/ThirudaThirudi.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/ManmathaRaasa-Male.mp3"),
+          female: getFirebaseUrl("songs/female/ManmathaRaasa-Female.mp3"),
+          duet: getFirebaseUrl("songs/duet/ManmathaRaasa-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/ManmathaRaasa-Song.mp3")        },  
+        lyrics: "lyrics/ManmathaRaasa.txt",
+        availableTypes: ["male", "female", "duet", "song", "podcast"],
+    },
+			{ 
+        id: 237,
+        title: "Yeh Asainthadum Kaatrukkum",
+        artist: "Paarvai Ondre Pothume",
+        music: "Bharani", 
+        image: "images/PaarvaiOndrePothume.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/YehAsainthadum-Male.mp3"),
+          female: getFirebaseUrl("songs/female/YehAsainthadum-Female.mp3"),
+          duet: getFirebaseUrl("songs/duet/YehAsainthadum-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/YehAsainthadum-Song.mp3")        },  
+        lyrics: "lyrics/YehAsainthadum.txt",
+        availableTypes: ["male", "female", "duet", "song", "podcast"],
+    },
 		{ 
         id: 236,
         title: "Ilaiya Nila",
