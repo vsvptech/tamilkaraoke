@@ -6,7 +6,20 @@ function getFirebaseUrl(path) {
 }
 const songs = [
 
-
+		{ 
+        id: 241,
+        title: "Aadiyile Sedhi Solli",
+        artist: "En Aasai Machan",
+        music: "Deva", 
+        image: "images/enaasaimachan.jpg",
+        audio: {
+          // male: getFirebaseUrl("songs/male/AadiyileSedhi-Male.mp3"),
+            female: getFirebaseUrl("songs/female/AadiyileSedhi-Female.mp3"),
+          // duet: getFirebaseUrl("songs/duet/AadiyileSedhi-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/AadiyileSedhi-Song.mp3")        },  
+        lyrics: "lyrics/AadiyileSedhi.txt",
+        availableTypes: ["female", "song", "podcast"],
+    },
 		{ 
         id: 240,
         title: "Antha Nilava Thaan",
