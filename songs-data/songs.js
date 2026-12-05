@@ -5,7 +5,20 @@ function getFirebaseUrl(path) {
     return `https://firebasestorage.googleapis.com/v0/b/${FIREBASE_BUCKET}/o/${encodeURIComponent(path)}?alt=media`;
 }
 const songs = [
-
+		{ 
+        id: 242,
+        title: "NilaKayum Neram Saranam",
+        artist: "Chembaruthi",
+        music: "Ilaiyaraaja", 
+        image: "images/Chembaruthi.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/NilaKayumNeram-Male.mp3"),
+            female: getFirebaseUrl("songs/female/NilaKayumNeram-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/NilaKayumNeram-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/NilaKayumNeram-Song.mp3")        },  
+        lyrics: "lyrics/NilaKayumNeram.txt",
+        availableTypes: ["male", "female", "duet", "song", "podcast"],
+    },
 		{ 
         id: 241,
         title: "Aadiyile Sedhi Solli",
