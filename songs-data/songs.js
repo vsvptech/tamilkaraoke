@@ -5,6 +5,20 @@ function getFirebaseUrl(path) {
     return `https://firebasestorage.googleapis.com/v0/b/${FIREBASE_BUCKET}/o/${encodeURIComponent(path)}?alt=media`;
 }
 const songs = [
+			{ 
+        id: 243,
+        title: "Ennavendru Sollvathamma",
+        artist: "Rajakumaran",
+        music: "Ilaiyaraaja", 
+        image: "images/Rajakumaran.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/EnnavendruSollvathamma-Male.mp3"),
+           // female: getFirebaseUrl("songs/female/EnnavendruSollvathamma-Female.mp3"),
+          // duet: getFirebaseUrl("songs/duet/EnnavendruSollvathamma-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/EnnavendruSollvathamma-Song.mp3")        },  
+        lyrics: "lyrics/EnnavendruSollvathamma.txt",
+        availableTypes: ["male", "song", "podcast"],
+    },
 		{ 
         id: 242,
         title: "NilaKayum Neram Saranam",
