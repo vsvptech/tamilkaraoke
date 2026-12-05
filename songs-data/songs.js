@@ -5,6 +5,20 @@ function getFirebaseUrl(path) {
     return `https://firebasestorage.googleapis.com/v0/b/${FIREBASE_BUCKET}/o/${encodeURIComponent(path)}?alt=media`;
 }
 const songs = [
+				{ 
+        id: 244,
+        title: "Meenamma Adikalayilum",
+        artist: "Aasai",
+        music: "Deva", 
+        image: "images/Aasai.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/MeenammaAdikalayilum-Male.mp3"),
+            female: getFirebaseUrl("songs/female/MeenammaAdikalayilum-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/MeenammaAdikalayilum-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/MeenammaAdikalayilum-Song.mp3")        },  
+        lyrics: "lyrics/MeenammaAdikalayilum.txt",
+        availableTypes: ["male", "female", "duet", "song", "podcast"],
+    },
 			{ 
         id: 243,
         title: "Ennavendru Sollvathamma",
