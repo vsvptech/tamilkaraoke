@@ -1052,6 +1052,7 @@ main {
 .swiper-pagination-bullet {
     background: white;
     opacity: 0.5;
+    display: none;
     
 }
 
