@@ -3130,7 +3130,10 @@ function applyFilter(type) {
     }
 
     // Enable bottom play button only for male/female/duet/song
-    setPlayButtonForType(type);
+    // (Music Director button only opens the modal, so it must not change the play state)
+    if (type !== "music") {
+        setPlayButtonForType(type);
+    }
     
     // Show appropriate notification based on filter type
     if (type === "male") {
@@ -3359,7 +3362,9 @@ function togglePlayPause() {
 // Enable the bottom play button only when a song is selected
 function updateMobilePlayState() {
     if (mobilePlayBtn) {
-        mobilePlayBtn.disabled = !hasSelectedSong;
+        // Enabled when a song is selected OR audio is actually playing
+        const audioActive = isPlaying || (!audioPlayer.paused && !audioPlayer.ended);
+        mobilePlayBtn.disabled = !(hasSelectedSong || audioActive);
     }
 }
 
@@ -3379,6 +3384,9 @@ function updatePlayButtons() {
         lyricsPlayIcon.className = 'fas fa-play';
     }
     
+    // Keep the bottom play button enabled while audio is playing
+    updateMobilePlayState();
+
     // Update rotation animation for active song in song list
     updateSongArtRotation();
 }
