@@ -4502,3 +4502,13 @@ setupViewToggle();
         modalList.parentNode.insertBefore(buildMusicDirectorSearch(), modalList);
     }
 })();
+
+document.getElementById("refreshBtn").addEventListener("click", function () {
+    searchInput.value = "";
+    mobileSearchInput.value = "";
+
+    searchClear.style.display = "none";
+    mobileSearchClear.style.display = "none";
+
+    location.reload();
+});

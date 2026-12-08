@@ -3255,3 +3255,18 @@ main {
     -webkit-overflow-scrolling: touch;
     padding: 4px 4px 8px;
 }
+
+
+.refresh-btn {
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    color: inherit;
+    margin-right: 12px;
+}
+
+.refresh-btn:hover {
+    transform: rotate(180deg);
+    transition: transform 0.4s ease;
+}
