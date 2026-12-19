@@ -6,6 +6,20 @@ function getFirebaseUrl(path) {
 }
 const songs = [
 
+			{ 
+        id: 247,
+        title: "Varaatha Vandha Nayagan",
+        artist: "Thalattu Padava",
+        music: "Ilaiyaraaja", 
+        image: "images/ThalattuPadava.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/VaraathaVandhaNayagan-Male.mp3"),
+            female: getFirebaseUrl("songs/female/VaraathaVandhaNayagan-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/VaraathaVandhaNayagan-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/VaraathaVandhaNayagan-Song.mp3")        },  
+        lyrics: "lyrics/VaraathaVandhaNayagan.txt",
+        availableTypes: ["male", "female", "duet", "song", "podcast"],
+    },
 		{ 
         id: 246,
         title: "Pottala Muttaye",
