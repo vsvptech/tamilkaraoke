@@ -5,6 +5,20 @@ function getFirebaseUrl(path) {
     return `https://firebasestorage.googleapis.com/v0/b/${FIREBASE_BUCKET}/o/${encodeURIComponent(path)}?alt=media`;
 }
 const songs = [
+					{ 
+        id: 245,
+        title: "Pookkal Pookkum Tharunam",
+        artist: "Madharasapattinam",
+        music: "G V Prakash Kumar", 
+        image: "images/Madharasapattinam.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/PookkalPookkumTharunam-Male.mp3"),
+            female: getFirebaseUrl("songs/female/PookkalPookkumTharunam-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/PookkalPookkumTharunam-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/PookkalPookkumTharunam-Song.mp3")        },  
+        lyrics: "lyrics/PookkalPookkumTharunam.txt",
+        availableTypes: ["male", "female", "duet", "song", "podcast"],
+    },
 				{ 
         id: 244,
         title: "Meenamma Adikalayilum",
