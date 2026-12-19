@@ -168,6 +168,7 @@ const musicDirectors = [
     "N R Raghunanthan",
     "R P Patnaik",
     "S A Rajkumar",
+    "Santhosh Narayanan"
     "Shyam",
     "Sirpy",
     "T Rajendar",
@@ -201,6 +202,7 @@ const musicDirectorImages = {
     "N R Raghunanthan": "nrraghu.jpg",
     "R P Patnaik": "rppatnaik.jpg",
     "S A Rajkumar": "sarajkumar.jpg",
+    "Santhosh Narayanan": "santhoshnarayanan.jpg",
     "Shyam": "shyam.jpg",
     "Sirpy": "sirpy.jpg",
     "T Rajendar": "trajendar.jpg",
