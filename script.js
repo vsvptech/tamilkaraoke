@@ -168,7 +168,7 @@ const musicDirectors = [
     "N R Raghunanthan",
     "R P Patnaik",
     "S A Rajkumar",
-    "Santhosh Narayanan"
+    "Santhosh Narayanan",
     "Shyam",
     "Sirpy",
     "T Rajendar",
