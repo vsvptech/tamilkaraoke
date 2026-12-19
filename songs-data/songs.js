@@ -5,6 +5,21 @@ function getFirebaseUrl(path) {
     return `https://firebasestorage.googleapis.com/v0/b/${FIREBASE_BUCKET}/o/${encodeURIComponent(path)}?alt=media`;
 }
 const songs = [
+
+						{ 
+        id: 246,
+        title: "Pottala Muttaye",
+        artist: "Thalaivan Thalaivii",
+        music: "Santhosh Narayanan", 
+        image: "images/ThalaivanThalaivii.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/PottalaMuttaye-Male.mp3"),
+            female: getFirebaseUrl("songs/female/PottalaMuttaye-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/PottalaMuttaye-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/PottalaMuttaye-Song.mp3")        },  
+        lyrics: "lyrics/PottalaMuttaye.txt",
+        availableTypes: ["male", "female", "duet", "song", "podcast"],
+    },
 					{ 
         id: 245,
         title: "Pookkal Pookkum Tharunam",
