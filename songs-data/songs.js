@@ -6,6 +6,49 @@ function getFirebaseUrl(path) {
 }
 const songs = [
 
+					{ 
+        id: 249,
+        title: "Vanpole Vannam",
+        artist: "Salangaioli",
+        music: "Ilaiyaraaja", 
+        image: "images/Salangaioli.jpg",
+        audio: {
+         //  male: getFirebaseUrl("songs/male/VanpoleVannam-Male.mp3"),
+         //   female: getFirebaseUrl("songs/female/VanpoleVannam-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/VanpoleVannam-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/VanpoleVannam-Song.mp3")        },  
+        lyrics: "lyrics/VanpoleVannam.txt",
+        availableTypes: ["duet", "song", "podcast"],
+    },
+				{ 
+        id: 249,
+        title: "Kanmani Anbodu",
+        artist: "Guna",
+        music: "Ilaiyaraaja", 
+        image: "images/Guna.jpg",
+        audio: {
+         //  male: getFirebaseUrl("songs/male/KanmaniAnbodu-Male.mp3"),
+            female: getFirebaseUrl("songs/female/KanmaniAnbodu-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/KanmaniAnbodu-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/KanmaniAnbodu-Song.mp3")        },  
+        lyrics: "lyrics/KanmaniAnbodu.txt",
+        availableTypes: ["female", "duet", "song", "podcast"],
+    },
+				{ 
+        id: 248,
+        title: "Mounamana Neram",
+        artist: "Salangaioli",
+        music: "Ilaiyaraaja", 
+        image: "images/Salangaioli.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/MounamanaNeram-Male.mp3"),
+            female: getFirebaseUrl("songs/female/MounamanaNeram-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/MounamanaNeram-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/MounamanaNeram-Song.mp3")        },  
+        lyrics: "lyrics/MounamanaNeram.txt",
+        availableTypes: ["male", "female", "duet", "song", "podcast"],
+    },
+
 			{ 
         id: 247,
         title: "Varaatha Vandha Nayagan",
