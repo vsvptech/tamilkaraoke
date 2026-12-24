@@ -5,7 +5,20 @@ function getFirebaseUrl(path) {
     return `https://firebasestorage.googleapis.com/v0/b/${FIREBASE_BUCKET}/o/${encodeURIComponent(path)}?alt=media`;
 }
 const songs = [
-
+					{ 
+        id: 251,
+        title: "Oru Jeevan",
+        artist: "Geethanjali",
+        music: "Ilaiyaraaja", 
+        image: "images/Geethanjali.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/OruJeevan-Male.mp3"),
+            female: getFirebaseUrl("songs/female/OruJeevan-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/OruJeevan-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/OruJeevan-Song.mp3")        },  
+        lyrics: "lyrics/OruJeevan.txt",
+        availableTypes: ["male", "female", "duet", "song", "podcast"],
+    },
 					{ 
         id: 250,
         title: "Vanpole Vannam",
