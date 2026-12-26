@@ -31,10 +31,10 @@ id: 254,
         audio: {
         //   male: getFirebaseUrl("songs/male/Thendral-Vandhu-Male.mp3"),
          //  female: getFirebaseUrl("songs/female/Thendral-Vandhu-Female.mp3"),
-           duet: getFirebaseUrl("songs/duet/Thendral-Vandhu-Duet.mp3"),
-           song: getFirebaseUrl("songs/song/Thendral-Vandhu-Song.mp3")
+           duet: getFirebaseUrl("songs/duet/PuthiyaPoovithu-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/PuthiyaPoovithu-Song.mp3")
         },  
-        lyrics: "lyrics/Thendral-Vandhu.txt",
+        lyrics: "lyrics/PuthiyaPoovithu.txt",
         availableTypes: ["duet", "song", "podcast"],
     },	
 
