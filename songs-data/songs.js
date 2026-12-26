@@ -6,6 +6,22 @@ function getFirebaseUrl(path) {
 }
 const songs = [
 
+        { 
+id: 255,
+        title: "Raasathi Manasula",
+        artist: "Raasave Unnai Nambi",
+        music: "Ilaiyaraaja", 
+        image: "images/RaasaveUnnaiNambi.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/RaasathiManasula-Male.mp3"),
+           female: getFirebaseUrl("songs/female/RaasathiManasula-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/RaasathiManasula-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/RaasathiManasula-Song.mp3")
+        },  
+        lyrics: "lyrics/RaasathiManasula.txt",
+         availableTypes: ["male", "female", "duet", "song", "podcast"],
+    },	
+	
 	        { 
 id: 254,
         title: "Puthiya Poovithu",
