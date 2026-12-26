@@ -9,7 +9,7 @@ const songs = [
 						{ 
         id: 252,
         title: "Koodamela Koodavechi",
-        artist: "Geethanjali",
+        artist: "Rummy",
         music: "D Imman", 
         image: "images/Rummy.jpg",
         audio: {
