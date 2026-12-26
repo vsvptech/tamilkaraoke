@@ -6,6 +6,22 @@ function getFirebaseUrl(path) {
 }
 const songs = [
 
+	        { 
+id: 254,
+        title: "Puthiya Poovithu",
+        artist: "Thendrale Ennai Thodu",
+        music: "Ilaiyaraaja", 
+        image: "images/ThendralVanthu.jpg",
+        audio: {
+        //   male: getFirebaseUrl("songs/male/Thendral-Vandhu-Male.mp3"),
+         //  female: getFirebaseUrl("songs/female/Thendral-Vandhu-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/Thendral-Vandhu-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/Thendral-Vandhu-Song.mp3")
+        },  
+        lyrics: "lyrics/Thendral-Vandhu.txt",
+        availableTypes: ["duet", "song", "podcast"],
+    },	
+
 							{ 
         id: 253,
         title: "Poothu Poothu Kulunguthadi",
