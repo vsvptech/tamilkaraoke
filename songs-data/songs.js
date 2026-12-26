@@ -6,6 +6,20 @@ function getFirebaseUrl(path) {
 }
 const songs = [
 
+							{ 
+        id: 253,
+        title: "Poothu Poothu Kulunguthadi",
+        artist: "Kumbakarai Thangaiah",
+        music: "Ilaiyaraaja", 
+        image: "images/KumbakaraiThangaiah.jpg",
+        audio: {
+           male: getFirebaseUrl("songs/male/PoothuPoothuKulunguthadi-Male.mp3"),
+            female: getFirebaseUrl("songs/female/PoothuPoothuKulunguthadi-Female.mp3"),
+           duet: getFirebaseUrl("songs/duet/PoothuPoothuKulunguthadi-Duet.mp3"),
+           song: getFirebaseUrl("songs/song/PoothuPoothuKulunguthadi-Song.mp3")        },  
+        lyrics: "lyrics/PoothuPoothuKulunguthadi.txt",
+        availableTypes: ["male", "female", "duet", "song", "podcast"],
+    },
 						{ 
         id: 252,
         title: "Koodamela Koodavechi",
