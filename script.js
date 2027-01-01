@@ -124,12 +124,8 @@ function lyricsScrollFrame(ts) {
     if (max <= 0) return;
     // If the user scrolled by hand, continue from where they stopped
     if (Math.abs(box.scrollTop - lyricsLastSet) > 2) lyricsScrollPos = box.scrollTop;
-    // Spread the remaining scroll over the remaining song time (fallback: 30px/s)
-    const d = audioPlayer.duration;
-    const known = !!(d && isFinite(d));
-    const remaining = known ? d - audioPlayer.currentTime : 0;
-    const speed = known ? (remaining > 0.5 ? (max - lyricsScrollPos) / remaining : 0) : 30;
-    lyricsScrollPos = Math.min(max, lyricsScrollPos + speed * dt);
+    // Constant speed set by the user (px per second)
+    lyricsScrollPos = Math.min(max, lyricsScrollPos + lyricsSpeed * dt);
     box.style.scrollBehavior = 'auto';
     box.scrollTop = lyricsScrollPos;
     lyricsLastSet = box.scrollTop;
@@ -138,6 +134,28 @@ function lyricsScrollFrame(ts) {
 function startLyricsScroll() {
     if (!lyricsRafId) lyricsRafId = requestAnimationFrame(lyricsScrollFrame);
 }
+
+// Scroll speed controls (px per second)
+let lyricsSpeed = 30;
+const LYRICS_SPEED_MIN = 10;
+const LYRICS_SPEED_MAX = 200;
+const LYRICS_SPEED_STEP = 10;
+const lyricsSpeedBtns = document.querySelectorAll('.lyrics-speed-btn');
+const lyricsSpeedLabels = document.querySelectorAll('.lyrics-speed-value');
+
+function updateLyricsSpeedLabels() {
+    lyricsSpeedLabels.forEach(l => l.textContent = lyricsSpeed + ' px/s');
+}
+
+lyricsSpeedBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const dir = parseInt(btn.dataset.dir, 10);
+        lyricsSpeed = Math.min(LYRICS_SPEED_MAX, Math.max(LYRICS_SPEED_MIN, lyricsSpeed + dir * LYRICS_SPEED_STEP));
+        updateLyricsSpeedLabels();
+    });
+});
+
+updateLyricsSpeedLabels();
 
 lyricsScrollBtns.forEach(btn => {
     btn.addEventListener('click', () => {
