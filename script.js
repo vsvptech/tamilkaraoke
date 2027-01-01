@@ -104,7 +104,7 @@ function syncLyricsHighlight() {
 }
 
 // Lyrics smooth auto-scroll (toggled by the 'Lyrics scrolling' button)
-const lyricsScrollBtn = document.getElementById('lyricsScrollToggle');
+const lyricsScrollBtns = document.querySelectorAll('.lyrics-scroll-btn');
 let lyricsAutoScroll = false;
 let lyricsScrollPos = 0;
 let lyricsLastSet = 0;
@@ -130,16 +130,20 @@ function lyricsScrollFrame(ts) {
     lyricsLastSet = box.scrollTop;
 }
 
-lyricsScrollBtn.addEventListener('click', () => {
-    lyricsAutoScroll = !lyricsAutoScroll;
-    lyricsScrollBtn.textContent = lyricsAutoScroll ? 'Lyrics scrolling ON' : 'Lyrics scrolling OFF';
-    lyricsScrollBtn.classList.toggle('on', lyricsAutoScroll);
-    if (lyricsAutoScroll) {
-        const box = document.querySelector('.lyrics-content');
-        lyricsScrollPos = box ? box.scrollTop : 0;
-        lyricsLastTs = 0;
-        requestAnimationFrame(lyricsScrollFrame);
-    }
+lyricsScrollBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        lyricsAutoScroll = !lyricsAutoScroll;
+        lyricsScrollBtns.forEach(b => {
+            b.textContent = lyricsAutoScroll ? 'Lyrics Scrolling ON' : 'Lyrics Scrolling OFF';
+            b.classList.toggle('on', lyricsAutoScroll);
+        });
+        if (lyricsAutoScroll) {
+            const box = document.querySelector('.lyrics-content');
+            lyricsScrollPos = box ? box.scrollTop : 0;
+            lyricsLastTs = 0;
+            requestAnimationFrame(lyricsScrollFrame);
+        }
+    });
 });
 
 function updateLyricsPlayingState() {

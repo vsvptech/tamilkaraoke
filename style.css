@@ -3421,3 +3421,40 @@ main {
     border-color: orangered;
     color: #fff;
 }
+
+/* ==================== LYRICS SCROLL BUTTON PLACEMENT ==================== */
+.lyrics-scroll-desktop {
+    display: none;
+}
+
+/* ==================== MOBILE LYRICS TEXT SCROLLING FIX ==================== */
+.lyrics-content {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+}
+
+@media (min-width: 1024px) {
+    .lyrics-container {
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "header content"
+            "player content"
+            "player footer";
+    }
+
+    .lyrics-scroll-mobile {
+        display: none;
+    }
+
+    .lyrics-scroll-desktop {
+        display: flex;
+        grid-area: footer;
+        margin: 0;
+        padding: 14px 40px;
+        border-top: 1px solid var(--border-color);
+    }
+}
