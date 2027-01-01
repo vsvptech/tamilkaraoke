@@ -110,24 +110,33 @@ let lyricsScrollPos = 0;
 let lyricsLastSet = 0;
 let lyricsLastTs = 0;
 
+let lyricsRafId = null;
+
 function lyricsScrollFrame(ts) {
+    lyricsRafId = null;
     if (!lyricsAutoScroll) return;
-    requestAnimationFrame(lyricsScrollFrame);
+    lyricsRafId = requestAnimationFrame(lyricsScrollFrame);
     const dt = lyricsLastTs ? (ts - lyricsLastTs) / 1000 : 0;
     lyricsLastTs = ts;
     const box = document.querySelector('.lyrics-content');
     if (!box || !lyricsModal.classList.contains('active') || audioPlayer.paused || dt <= 0 || dt > 0.5) return;
     const max = box.scrollHeight - box.clientHeight;
     if (max <= 0) return;
-    // If the user scrolled by hand, continue from where they are
+    // If the user scrolled by hand, continue from where they stopped
     if (Math.abs(box.scrollTop - lyricsLastSet) > 2) lyricsScrollPos = box.scrollTop;
     // Spread the remaining scroll over the remaining song time (fallback: 30px/s)
     const d = audioPlayer.duration;
-    const remaining = (d && isFinite(d)) ? d - audioPlayer.currentTime : 0;
-    const speed = (d && isFinite(d)) ? (remaining > 0.5 ? (max - lyricsScrollPos) / remaining : 0) : 30;
+    const known = !!(d && isFinite(d));
+    const remaining = known ? d - audioPlayer.currentTime : 0;
+    const speed = known ? (remaining > 0.5 ? (max - lyricsScrollPos) / remaining : 0) : 30;
     lyricsScrollPos = Math.min(max, lyricsScrollPos + speed * dt);
+    box.style.scrollBehavior = 'auto';
     box.scrollTop = lyricsScrollPos;
     lyricsLastSet = box.scrollTop;
+}
+
+function startLyricsScroll() {
+    if (!lyricsRafId) lyricsRafId = requestAnimationFrame(lyricsScrollFrame);
 }
 
 lyricsScrollBtns.forEach(btn => {
@@ -141,7 +150,7 @@ lyricsScrollBtns.forEach(btn => {
             const box = document.querySelector('.lyrics-content');
             lyricsScrollPos = box ? box.scrollTop : 0;
             lyricsLastTs = 0;
-            requestAnimationFrame(lyricsScrollFrame);
+            startLyricsScroll();
         }
     });
 });

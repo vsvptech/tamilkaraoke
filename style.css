@@ -3458,3 +3458,8 @@ main {
         border-top: 1px solid var(--border-color);
     }
 }
+
+/* Smooth auto-scroll is driven by script.js frame by frame, so disable CSS smooth scrolling here */
+.lyrics-content {
+    scroll-behavior: auto;
+}
