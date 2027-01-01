@@ -3270,3 +3270,77 @@ main {
     transform: rotate(180deg);
     transition: transform 0.4s ease;
 }
+/* ==================== DESKTOP SPLIT LYRICS VIEW ====================
+   Desktop (1024px and up): left 50% = player, right 50% = lyrics text */
+@media (min-width: 1024px) {
+    .lyrics-container {
+        display: grid;
+        grid-template-columns: 50% 50%;
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas:
+            "header  content"
+            "player  content";
+        padding: 0;
+        gap: 0;
+    }
+
+    .lyrics-swipe-indicator {
+        display: none;
+    }
+
+    /* Left column: song header on top */
+    .lyrics-header {
+        grid-area: header;
+        margin: 0;
+        padding: 20px 30px 15px;
+        align-items: center;
+        border-bottom: 1px solid var(--border-color);
+        border-right: 1px solid var(--border-color);
+    }
+
+    /* Left column: player controls, vertically centred */
+    .lyrics-player {
+        grid-area: player;
+        margin: 0;
+        width: auto;
+        padding: 30px;
+        border-radius: 0;
+        border-top: none;
+        border-right: 1px solid var(--border-color);
+        box-shadow: none;
+        justify-content: center;
+        gap: 20px;
+        min-height: 0;
+    }
+
+    .lyrics-player-title {
+        font-size: 18px;
+        white-space: normal;
+    }
+
+    .lyrics-player-btn {
+        font-size: 22px;
+        width: 50px;
+        height: 50px;
+    }
+
+    .lyrics-play-btn {
+        font-size: 26px;
+        width: 62px;
+        height: 62px;
+    }
+
+    /* Right column: scrollable lyrics, spanning full height */
+    .lyrics-content {
+        grid-area: content;
+        margin: 0;
+        padding: 30px 40px;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .lyrics-text {
+        font-size: 20px;
+        line-height: 1.8;
+    }
+}
