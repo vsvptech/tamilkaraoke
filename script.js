@@ -51,6 +51,35 @@ const lyricsPrevBtn = document.getElementById('lyricsPrevBtn');
 const lyricsNextBtn = document.getElementById('lyricsNextBtn');
 const lyricsPlayIcon = lyricsPlayBtn.querySelector('i');
 
+// Lyrics poster (movie/song image)
+const lyricsPoster = document.getElementById('lyricsPoster');
+
+function updateLyricsPoster(song) {
+    if (!lyricsPoster) return;
+    lyricsPoster.src = (song && song.image) ? song.image : 'images/defaultphoto.jpg';
+}
+
+// Auto-scroll lyrics with playback and show which song is playing
+function syncLyricsScroll() {
+    const box = document.querySelector('.lyrics-content');
+    if (!box || !lyricsModal.classList.contains('active')) return;
+    const d = audioPlayer.duration;
+    if (!d || !isFinite(d)) return;
+    const max = box.scrollHeight - box.clientHeight;
+    if (max <= 0) return;
+    box.scrollTop = max * (audioPlayer.currentTime / d);
+}
+
+function updateLyricsPlayingState() {
+    lyricsModal.classList.toggle('is-playing', !audioPlayer.paused && !audioPlayer.ended);
+}
+
+audioPlayer.addEventListener('timeupdate', syncLyricsScroll);
+audioPlayer.addEventListener('play', updateLyricsPlayingState);
+audioPlayer.addEventListener('playing', updateLyricsPlayingState);
+audioPlayer.addEventListener('pause', updateLyricsPlayingState);
+audioPlayer.addEventListener('ended', updateLyricsPlayingState);
+
 // Search elements
 const searchInput = document.querySelector('.search-input');
 const mobileSearchInput = document.querySelector('.mobile-search-input');
@@ -1553,6 +1582,7 @@ function updateSelectedSongUI(songId, versionType) {
                 mobileSongTitle.innerHTML = displayTitle;
                 mobileSongArtist.textContent = cleanArtist;
                 lyricsPlayerTitle.innerHTML = `${displayTitle} - ${cleanArtist}`;
+                updateLyricsPoster(song);
                 
                 // Update lyrics header
                 lyricsSongTitle.innerHTML = displayTitle;
@@ -2435,6 +2465,7 @@ function createSongItem(song, index) {
                     mobileSongTitle.innerHTML = displayTitle;
                     mobileSongArtist.textContent = cleanArtist;
                     lyricsPlayerTitle.innerHTML = `${displayTitle} - ${cleanArtist}`;
+                    updateLyricsPoster(song);
                     
                     // Update lyrics header
                     lyricsSongTitle.innerHTML = displayTitle;
@@ -2759,6 +2790,7 @@ function loadSong(index, autoPlay = true) {
     mobileSongTitle.innerHTML = displayTitle;
     mobileSongArtist.textContent = cleanArtist;
     lyricsPlayerTitle.innerHTML = `${displayTitle} - ${cleanArtist}`;
+    updateLyricsPoster(song);
     
     // Update lyrics header - IMPORTANT FOR LYRIC BUTTON
     lyricsSongTitle.innerHTML = displayTitle;
@@ -3310,6 +3342,7 @@ function applyFilter(type) {
                     mobileSongTitle.innerHTML = displayTitle;
                     mobileSongArtist.textContent = cleanArtist;
                     lyricsPlayerTitle.innerHTML = `${displayTitle} - ${cleanArtist}`;
+                    updateLyricsPoster(song);
                     
                     // Update lyrics header
                     lyricsSongTitle.innerHTML = displayTitle;

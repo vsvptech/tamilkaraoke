@@ -3344,3 +3344,36 @@ main {
         line-height: 1.8;
     }
 }
+
+/* ==================== LYRICS POSTER ==================== */
+.lyrics-poster {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .lyrics-poster {
+        display: block;
+        width: 600px;
+        height: 300px;
+        max-width: 100%;
+        object-fit: cover;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        margin: 0 auto;
+    }
+
+    /* Now-playing indicator: pulsing icon and orange title while audio plays */
+    .lyrics-modal.is-playing .lyrics-podcast-icon {
+        color: orangered;
+        animation: lyricsPulse 1.2s ease-in-out infinite;
+    }
+
+    .lyrics-modal.is-playing .lyrics-song-title {
+        color: orangered;
+    }
+}
+
+@keyframes lyricsPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.15); opacity: 0.6; }
+}
