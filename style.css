@@ -3377,3 +3377,22 @@ main {
     0%, 100% { transform: scale(1); opacity: 1; }
     50% { transform: scale(1.15); opacity: 0.6; }
 }
+
+/* ==================== SYNCED LYRIC LINES ==================== */
+.lyric-line {
+    padding: 6px 0;
+    opacity: 0.45;
+    transition: opacity 0.3s ease, color 0.3s ease, transform 0.3s ease;
+    cursor: pointer;
+}
+
+.lyric-line.lyric-past {
+    opacity: 0.7;
+}
+
+.lyric-line.lyric-active {
+    opacity: 1;
+    color: orangered;
+    font-weight: 600;
+    transform: scale(1.06);
+}

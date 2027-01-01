@@ -60,9 +60,56 @@ function updateLyricsPoster(song) {
 }
 
 // Auto-scroll lyrics with playback and show which song is playing
+// Timed lyrics: lines written as [mm:ss.xx] text (LRC style)
+let timedLyrics = [];
+const LRC_LINE_RE = /^\s*\[(\d{1,2}):(\d{2}(?:\.\d+)?)\]\s?(.*)$/;
+
+function renderLyrics(raw) {
+    const parsed = [];
+    raw.split(/\r?\n/).forEach(row => {
+        const m = row.match(LRC_LINE_RE);
+        if (m) parsed.push({ time: parseInt(m[1], 10) * 60 + parseFloat(m[2]), text: m[3] });
+    });
+    timedLyrics = [];
+    if (parsed.length === 0) {
+        lyricsText.textContent = raw.trim(); // plain lyrics, no timing
+        return;
+    }
+    parsed.sort((a, b) => a.time - b.time);
+    lyricsText.textContent = '';
+    parsed.forEach(line => {
+        const el = document.createElement('div');
+        el.className = 'lyric-line';
+        el.textContent = line.text || '\u00A0';
+        el.addEventListener('click', () => {
+            if (audioPlayer.duration && isFinite(audioPlayer.duration)) audioPlayer.currentTime = line.time;
+        });
+        lyricsText.appendChild(el);
+        timedLyrics.push({ time: line.time, el });
+    });
+}
+
+// Highlight the line being sung and keep it centred; falls back to progress scrolling
 function syncLyricsScroll() {
     const box = document.querySelector('.lyrics-content');
     if (!box || !lyricsModal.classList.contains('active')) return;
+    if (timedLyrics.length) {
+        const t = audioPlayer.currentTime;
+        let idx = -1;
+        for (let i = 0; i < timedLyrics.length; i++) {
+            if (timedLyrics[i].time <= t + 0.1) idx = i; else break;
+        }
+        timedLyrics.forEach((l, i) => {
+            l.el.classList.toggle('lyric-active', i === idx);
+            l.el.classList.toggle('lyric-past', i < idx);
+        });
+        if (idx >= 0) {
+            const b = box.getBoundingClientRect();
+            const r = timedLyrics[idx].el.getBoundingClientRect();
+            box.scrollTop += (r.top - b.top) - (box.clientHeight / 2 - r.height / 2);
+        }
+        return;
+    }
     const d = audioPlayer.duration;
     if (!d || !isFinite(d)) return;
     const max = box.scrollHeight - box.clientHeight;
@@ -3100,7 +3147,7 @@ async function loadLyrics(lyricsFile, songTitle, songArtist) {
         if (response.ok) {
             const lyricsContent = await response.text();
             // Only show the lyrics text, NOT the title and artist (they're in the header)
-            lyricsText.textContent = lyricsContent.trim();
+            renderLyrics(lyricsContent);
         } else {
             lyricsText.textContent = "Lyrics file not found.";
         }
