@@ -89,39 +89,65 @@ function renderLyrics(raw) {
     });
 }
 
-// Highlight the line being sung and keep it centred; falls back to progress scrolling
-function syncLyricsScroll() {
-    const box = document.querySelector('.lyrics-content');
-    if (!box || !lyricsModal.classList.contains('active')) return;
-    if (timedLyrics.length) {
-        const t = audioPlayer.currentTime;
-        let idx = -1;
-        for (let i = 0; i < timedLyrics.length; i++) {
-            if (timedLyrics[i].time <= t + 0.1) idx = i; else break;
-        }
-        timedLyrics.forEach((l, i) => {
-            l.el.classList.toggle('lyric-active', i === idx);
-            l.el.classList.toggle('lyric-past', i < idx);
-        });
-        if (idx >= 0) {
-            const b = box.getBoundingClientRect();
-            const r = timedLyrics[idx].el.getBoundingClientRect();
-            box.scrollTop += (r.top - b.top) - (box.clientHeight / 2 - r.height / 2);
-        }
-        return;
+// Highlight the line being sung (timed lyrics only). No automatic scrolling.
+function syncLyricsHighlight() {
+    if (!timedLyrics.length) return;
+    const t = audioPlayer.currentTime;
+    let idx = -1;
+    for (let i = 0; i < timedLyrics.length; i++) {
+        if (timedLyrics[i].time <= t + 0.1) idx = i; else break;
     }
-    const d = audioPlayer.duration;
-    if (!d || !isFinite(d)) return;
+    timedLyrics.forEach((l, i) => {
+        l.el.classList.toggle('lyric-active', i === idx);
+        l.el.classList.toggle('lyric-past', i < idx);
+    });
+}
+
+// Lyrics smooth auto-scroll (toggled by the 'Lyrics scrolling' button)
+const lyricsScrollBtn = document.getElementById('lyricsScrollToggle');
+let lyricsAutoScroll = false;
+let lyricsScrollPos = 0;
+let lyricsLastSet = 0;
+let lyricsLastTs = 0;
+
+function lyricsScrollFrame(ts) {
+    if (!lyricsAutoScroll) return;
+    requestAnimationFrame(lyricsScrollFrame);
+    const dt = lyricsLastTs ? (ts - lyricsLastTs) / 1000 : 0;
+    lyricsLastTs = ts;
+    const box = document.querySelector('.lyrics-content');
+    if (!box || !lyricsModal.classList.contains('active') || audioPlayer.paused || dt <= 0 || dt > 0.5) return;
     const max = box.scrollHeight - box.clientHeight;
     if (max <= 0) return;
-    box.scrollTop = max * (audioPlayer.currentTime / d);
+    // If the user scrolled by hand, continue from where they are
+    if (Math.abs(box.scrollTop - lyricsLastSet) > 2) lyricsScrollPos = box.scrollTop;
+    // Spread the remaining scroll over the remaining song time (fallback: 30px/s)
+    const d = audioPlayer.duration;
+    const remaining = (d && isFinite(d)) ? d - audioPlayer.currentTime : 0;
+    const speed = (d && isFinite(d)) ? (remaining > 0.5 ? (max - lyricsScrollPos) / remaining : 0) : 30;
+    lyricsScrollPos = Math.min(max, lyricsScrollPos + speed * dt);
+    box.scrollTop = lyricsScrollPos;
+    lyricsLastSet = box.scrollTop;
 }
+
+lyricsScrollBtn.addEventListener('click', () => {
+    lyricsAutoScroll = !lyricsAutoScroll;
+    lyricsScrollBtn.textContent = lyricsAutoScroll ? 'Lyrics scrolling ON' : 'Lyrics scrolling OFF';
+    lyricsScrollBtn.classList.toggle('on', lyricsAutoScroll);
+    if (lyricsAutoScroll) {
+        const box = document.querySelector('.lyrics-content');
+        lyricsScrollPos = box ? box.scrollTop : 0;
+        lyricsLastTs = 0;
+        requestAnimationFrame(lyricsScrollFrame);
+    }
+});
 
 function updateLyricsPlayingState() {
     lyricsModal.classList.toggle('is-playing', !audioPlayer.paused && !audioPlayer.ended);
 }
 
-audioPlayer.addEventListener('timeupdate', syncLyricsScroll);
+// Auto-scroll removed: user scrolls the lyrics manually
+audioPlayer.addEventListener('timeupdate', syncLyricsHighlight);
 audioPlayer.addEventListener('play', updateLyricsPlayingState);
 audioPlayer.addEventListener('playing', updateLyricsPlayingState);
 audioPlayer.addEventListener('pause', updateLyricsPlayingState);

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lyric Sync Tool</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+  .left { padding: 20px; display: flex; flex-direction: column; gap: 12px; border-right: 1px solid #ccc; min-height: 0; }
+  .right { padding: 20px; overflow-y: auto; min-height: 0; }
+  textarea { flex: 1; min-height: 160px; font-size: 16px; padding: 8px; }
+  #output { min-height: 120px; font-family: monospace; font-size: 14px; }
+  button { padding: 10px 16px; font-size: 15px; cursor: pointer; }
+  #tap { background: orangered; color: #fff; font-size: 22px; padding: 18px; border: none; border-radius: 10px; width: 100%; }
+  .line { padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 18px; }
+  .line.cur { background: #ffe0d0; font-weight: 600; }
+  .line.done { color: #555; }
+  .line .t { font-family: monospace; color: #c0392b; font-size: 14px; margin-right: 8px; }
+  .hint { color: #666; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="left">
+  <label>1. Choose the song file: <input type="file" id="file" accept="audio/*"></label>
+  <audio id="audio" controls></audio>
+  <label>2. Paste the lyrics (one line per row):</label>
+  <textarea id="lyricsInput" placeholder="Paste lyrics here"></textarea>
+  <div><button onclick="loadLyrics()">Load lyrics</button> <button onclick="undo()">Undo (Backspace)</button> <button onclick="resetAll()">Reset</button></div>
+  <button id="tap" onclick="tap()">TAP (Space) when the line starts</button>
+  <div class="hint">Play the song, and press Space (or TAP) as each line begins. Click a line on the right to jump to it.</div>
+  <label>3. Result (copy into your lyrics file):</label>
+  <textarea id="output" readonly></textarea>
+  <div><button onclick="download()">Download .txt</button></div>
+</div>
+<div class="right" id="list"></div>
+
+<script>
+const audio = document.getElementById('audio');
+const fileInput = document.getElementById('file');
+let lines = [], marks = [], cur = 0;
+
+fileInput.addEventListener('change', () => {
+  const f = fileInput.files[0];
+  if (f) audio.src = URL.createObjectURL(f);
+});
+
+function fmt(t) {
+  const m = Math.floor(t / 60);
+  const s = (t - m * 60).toFixed(2).padStart(5, '0');
+  return String(m).padStart(2, '0') + ':' + s;
+}
+function esc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function loadLyrics() {
+  lines = document.getElementById('lyricsInput').value.split(/\r?\n/).map(t => t.trim()).filter(t => t.length);
+  marks = []; cur = 0;
+  render();
+}
+function tap() {
+  if (cur >= lines.length) return;
+  marks[cur] = audio.currentTime;
+  cur++;
+  render();
+}
+function undo() {
+  if (cur > 0) { cur--; delete marks[cur]; render(); }
+}
+function resetAll() {
+  if (confirm('Clear all timestamps?')) { marks = []; cur = 0; render(); }
+}
+function seek(i) {
+  if (marks[i] !== undefined) { audio.currentTime = marks[i]; audio.play(); }
+}
+function render() {
+  const list = document.getElementById('list');
+  list.innerHTML = lines.map((t, i) => {
+    const time = i < cur ? `<span class="t">[${fmt(marks[i])}]</span>` : '';
+    const cls = 'line' + (i === cur ? ' cur' : '') + (i < cur ? ' done' : '');
+    return `<div class="${cls}" onclick="seek(${i})">${time}${esc(t)}</div>`;
+  }).join('');
+  const cur_el = list.querySelector('.cur');
+  if (cur_el) cur_el.scrollIntoView({ block: 'center' });
+
+  const out = lines.map((t, i) => (i < cur ? `[${fmt(marks[i])}]${t}` : t)).join('\n');
+  document.getElementById('output').value = out;
+}
+function download() {
+  const text = document.getElementById('output').value;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  a.download = 'lyrics-timed.txt';
+  a.click();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); tap(); }
+  if (e.code === 'Backspace') { e.preventDefault(); undo(); }
+});
+</script>
+</body>
+</html>
