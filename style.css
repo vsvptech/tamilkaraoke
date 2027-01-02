@@ -3488,3 +3488,35 @@ main {
     min-width: 70px;
     text-align: center;
 }
+
+/* ==================== SCROLL CONTROLS: ONE LINE (DESKTOP + MOBILE) ==================== */
+.lyrics-scroll-row {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    overflow-x: auto;
+}
+
+.lyrics-scroll-row button,
+.lyrics-scroll-row .lyrics-speed-value {
+    flex: 0 0 auto;
+}
+
+@media (max-width: 767px) {
+    .lyrics-scroll-row {
+        padding: 8px 10px;
+        gap: 6px;
+    }
+
+    .lyrics-scroll-btn,
+    .lyrics-speed-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .lyrics-speed-value {
+        font-size: 12px;
+        min-width: 50px;
+    }
+}

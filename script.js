@@ -136,7 +136,7 @@ function startLyricsScroll() {
 }
 
 // Scroll speed controls (px per second)
-let lyricsSpeed = 30;
+let lyricsSpeed = 10;
 const LYRICS_SPEED_MIN = 10;
 const LYRICS_SPEED_MAX = 200;
 const LYRICS_SPEED_STEP = 10;
@@ -161,7 +161,7 @@ lyricsScrollBtns.forEach(btn => {
     btn.addEventListener('click', () => {
         lyricsAutoScroll = !lyricsAutoScroll;
         lyricsScrollBtns.forEach(b => {
-            b.textContent = lyricsAutoScroll ? 'Lyrics Scrolling ON' : 'Lyrics Scrolling OFF';
+            b.textContent = lyricsAutoScroll ? 'Auto Scroll ON' : 'Auto Scroll OFF';
             b.classList.toggle('on', lyricsAutoScroll);
         });
         if (lyricsAutoScroll) {
