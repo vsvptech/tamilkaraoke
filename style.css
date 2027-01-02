@@ -3401,7 +3401,7 @@ main {
 .lyrics-scroll-row {
     display: flex;
     justify-content: center;
-    margin-top: 10px;
+    margin-top: 5px;
 }
 
 .lyrics-scroll-btn {
@@ -3505,7 +3505,7 @@ main {
 
 @media (max-width: 767px) {
     .lyrics-scroll-row {
-        padding: 8px 10px;
+        padding: 10px 10px;
         gap: 6px;
     }
 
