@@ -3496,6 +3496,7 @@ main {
     gap: 8px;
     white-space: nowrap;
     overflow-x: auto;
+        background: #FEFCFF;
 }
 
 .lyrics-scroll-row button,
