@@ -1595,7 +1595,7 @@ main {
     flex: 1;
     overflow-y: auto;
     padding-right: 5px;
-    margin-bottom: 20px;
+    margin-bottom: 10px;
     scroll-behavior: smooth;
     overscroll-behavior: contain;
 }
