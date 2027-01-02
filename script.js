@@ -161,7 +161,8 @@ lyricsScrollBtns.forEach(btn => {
     btn.addEventListener('click', () => {
         lyricsAutoScroll = !lyricsAutoScroll;
         lyricsScrollBtns.forEach(b => {
-            b.textContent = lyricsAutoScroll ? 'Auto Scroll ON' : 'Auto Scroll OFF';
+            b.innerHTML = lyricsAutoScroll ? '<i class="fas fa-pause"></i> Scroll' : '<i class="fas fa-play"></i> Scroll';
+            b.title = lyricsAutoScroll ? 'Pause scrolling' : 'Start scrolling';
             b.classList.toggle('on', lyricsAutoScroll);
         });
         if (lyricsAutoScroll) {
